@@ -14,6 +14,7 @@ const projectsCollection = defineCollection({
     schema: z.object({
         name: z.string(),
         subtitle: z.string(),
+        summary: z.string().optional(),
         year: z.number(),
         repo_url: z.string().url().optional(),
         blog_slug: z.string().optional(),

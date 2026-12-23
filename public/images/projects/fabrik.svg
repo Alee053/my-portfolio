@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <title>Articulated links reaching a target</title>
+  <defs>
+    <radialGradient id="background">
+      <stop stop-color="#104044"/><stop offset="1" stop-color="#0b1d27"/>
+    </radialGradient>
+    <pattern id="graph" patternUnits="userSpaceOnUse" width="40" height="40">
+      <path stroke="#6be7cf" stroke-opacity=".16" fill="none" d="M0 40V0H40"/>
+      <path stroke="#6be7cf" stroke-opacity=".45" d="M0 3V0H3"/>
+    </pattern>
+    <g id="joint" fill="#113139">
+      <circle r="21" stroke="#ccfff8" stroke-width="4"/>
+      <circle r="8" fill="#8cffde"/>
+    </g>
+    <linearGradient id="arm" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#49abb5"/><stop offset="1" stop-color="#a4ffcc"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#background)"/>
+  <rect width="800" height="500" fill="url(#graph)"/>
+  <g fill="none">
+    <g stroke="#65d8ca" stroke-dasharray="6 6" opacity=".65" stroke-width="2">
+      <path d="M225 397 133 229 273 85 469 95 560 257M225 397 363 263 520 377 680 267 553 159"/>
+      <path d="M72 282a192 192 0 0 1 345 111M258 35a197 197 0 0 1 183 108"/>
+    </g>
+    <path d="M225 396 255 207 426 110 567 244 660 104" stroke="#0d222e" stroke-width="26"/>
+    <path d="M225 396 255 207 426 110 567 244 660 104" stroke="url(#arm)" stroke-width="14"/>
+    <path stroke="#ffbf77" stroke-width="3" d="M602 104h116M660 46v116"/>
+    <circle cx="660" cy="104" r="38" stroke="#ffbf77" stroke-width="3"/>
+    <circle cx="660" cy="104" r="12" fill="#ffbf77"/>
+    <path stroke="#97fde0" stroke-width="3" d="M160 431h130M185 430l40-46 40 46"/>
+  </g>
+  <use href="#joint" x="225" y="396"/><use href="#joint" x="255" y="207"/>
+  <use href="#joint" x="426" y="110"/><use href="#joint" x="567" y="244"/>
+</svg>

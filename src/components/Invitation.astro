@@ -1,0 +1,74 @@
+---
+import ContactButton from './ContactButton';
+---
+<section class="invitation" aria-labelledby="contact-heading">
+    <div class="horizon" aria-hidden="true"></div>
+    <h2 id="contact-heading">Let’s build <br />something together.</h2>
+    <ContactButton client:visible={{ rootMargin: '180px' }} />
+</section>
+
+<style>
+    .invitation {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        justify-items: center;
+        gap: clamp(1.75rem, 3vw, 2.5rem);
+        padding: clamp(4rem, 7vw, 7.75rem) var(--gutter) clamp(6rem, 10vw, 10rem);
+        text-align: center;
+        overflow: clip;
+    }
+    .horizon, .horizon::before, .horizon::after {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+    .horizon {
+        z-index: -1;
+        mask-image: linear-gradient(transparent, black 51%, black 76%, transparent 100%);
+        background: url('/stars.svg') center / 960px auto;
+    }
+    .horizon::before {
+        content: '';
+        transform: rotate(180deg);
+        background: var(--sky-photo) 50% 35% / cover;
+        filter: grayscale(1) contrast(1.3) brightness(0.72);
+    }
+    .horizon::after {
+        content: '';
+        background:
+            radial-gradient(ellipse 52% 65% at 50% 36%, #090909f2, #090909ac 56%, transparent),
+            url('/stars.svg') center / 82rem auto;
+    }
+    h2 {
+        font: 640 clamp(2.25rem, 5.9vw, 5.625rem)/1.04 var(--font-display);
+        letter-spacing: -0.058em;
+    }
+    @supports (background-clip: text) {
+        h2 {
+            background: linear-gradient(#fff 25%, #d2d2d2);
+            background-clip: text;
+            color: transparent;
+        }
+    }
+    .invitation :global(.get-in-touch) {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.875rem;
+        min-height: 3.25rem;
+        padding: 0 1.5rem;
+        font-size: 1rem;
+        font-weight: 510;
+        background: #111b;
+    }
+    @media (max-width: 42rem) {
+        h2 { font-size: clamp(2.125rem, 9.6vw, 3.75rem); }
+        .horizon::after {
+            background: radial-gradient(ellipse 78% 70% at 50% 44%, #080808e8, #08080877 68%, transparent);
+        }
+    }
+    @media (forced-colors: active) {
+        .horizon { display: none; }
+        h2 { color: CanvasText; }
+    }
+</style>

@@ -1,6 +1,9 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
+import CollectionHeader from '../components/CollectionHeader.astro';
 import BlogsBrowser from '../components/BlogsBrowser.svelte';
+import BlogRow from '../components/subcomponents/BlogRow.svelte';
+import { summarizeBlog } from '../lib/content';
 import { getCollection } from 'astro:content';
 import { SITE } from '../lib/site';
 
@@ -9,13 +12,7 @@ const blogsData = (await getCollection('blog'))
         (a, b) =>
             new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
     )
-    .map((blog) => ({
-        title: blog.data.title,
-        description: blog.data.description || '',
-        tags: blog.data.tags || [],
-        slug: blog.slug,
-        date: blog.data.date,
-    }));
+    .map(summarizeBlog);
 
 const blogsUrl = new URL('/blogs/', SITE.url).toString();
 const description =
@@ -64,10 +61,13 @@ const structuredData = [
     description={description}
     structuredData={structuredData}
 >
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Writing</span>
-    </nav>
-    <BlogsBrowser blogs={blogsData} client:load />
+    <CollectionHeader title="Writing">
+        Technical notes on algorithms, applied AI, and the things I learn while
+        building.
+    </CollectionHeader>
+    {blogsData.length === 1 ? (
+        <BlogRow blog={blogsData[0]} />
+    ) : (
+        <BlogsBrowser blogs={blogsData} client:load />
+    )}
 </Layout>

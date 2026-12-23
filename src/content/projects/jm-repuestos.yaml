@@ -1,7 +1,8 @@
 name: JM Repuestos Automotores
-subtitle: Custom software for a Bolivian auto-parts distributor, built with Devs Haus. A multilingual website with a searchable parts catalog, an embedding-powered assistant, branch discovery, and a headless CMS.
+subtitle: A multilingual catalog for a Bolivian auto parts distributor, with an AI assistant, a branch finder, and a headless CMS.
+summary: A multilingual auto parts catalog for Bolivia, with an AI assistant and a branch finder.
 year: 2026
-company: Devs Haus
+company: Webby
 category: Client software
 status: In production
 demo_url: https://jm-ltda.com

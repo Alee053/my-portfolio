@@ -1,0 +1,256 @@
+---
+// Webb's NIRCam view of the Tarantula Nebula. Credits and original linked in About.
+---
+<div id="cosmos" aria-hidden="true" transition:persist="cosmos">
+    <picture>
+        <source media="(max-width: 42rem)" srcset="/images/sky-880.webp" />
+        <source media="(max-width: 100rem)" srcset="/images/sky-1580.webp" />
+        <img
+            class="nebula"
+            src="/images/tarantula-2000.webp"
+            width="2000"
+            height="1157"
+            alt=""
+            fetchpriority="high"
+        />
+    </picture>
+    <div class="soft-reveal" data-glass-skip></div>
+    <div class="stars"></div>
+    <div class="near-stars"></div>
+    <div class="sparks" data-glass-skip>
+        <i class="glint"></i><i class="glint"></i><i class="glint"></i>
+        <i class="meteor"></i>
+    </div>
+    <!-- Glass controls sample the sky without reading back the moving WebGL canvas. -->
+    <canvas class="liquid-reveal" data-glass-skip hidden></canvas>
+</div>
+
+<script>
+    import { attachNebulaLens } from '../lib/nebula-lens';
+
+    // The background persists with the navigation across Astro route changes.
+    const cosmos = document.getElementById('cosmos');
+    if (cosmos) {
+        let inView = false;
+        const sky = getComputedStyle(cosmos);
+        let scrollFrame = 0;
+        const parallax = () => {
+            scrollFrame = 0;
+            if (!inView || sky.getPropertyValue('--sky-motion').trim() !== 'running') return;
+            cosmos.style.setProperty('--travel', Math.min(56, window.scrollY * 0.06) + 'px');
+        };
+        const onScroll = () => {
+            if (!scrollFrame) scrollFrame = requestAnimationFrame(parallax);
+        };
+        const update = () => {
+            const active = inView && !document.hidden;
+            cosmos.toggleAttribute('data-visible', active);
+            if (active) {
+                onScroll();
+                window.addEventListener('scroll', onScroll, { passive: true });
+            } else window.removeEventListener('scroll', onScroll);
+        };
+        new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            update();
+        }).observe(cosmos);
+        document.addEventListener('visibilitychange', update);
+        attachNebulaLens(cosmos);
+    }
+
+    // Touch browsers can defer :active until release. Avoid a sticky hover on tap.
+    let touchedCard: Element | null = null;
+    let resetTimer: number;
+    function clearCard() {
+        clearTimeout(resetTimer);
+        touchedCard?.removeAttribute('data-touched');
+        touchedCard = null;
+    }
+    document.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.pointerType !== 'touch' || !(event.target instanceof Element))
+            return;
+        clearCard();
+        touchedCard = event.target.closest('.sky-card');
+        if (!touchedCard) return;
+        touchedCard.setAttribute('data-touched', '');
+        resetTimer = window.setTimeout(clearCard, 550);
+    }, { passive: true });
+    document.addEventListener('pointercancel', clearCard);
+    document.addEventListener('astro:before-swap', clearCard);
+</script>
+
+<!-- Static image endpoints are built after Vite processes the stylesheets. -->
+<style is:inline>
+    :root { --sky-photo: url('/images/tarantula-2000.webp'); }
+    @media (max-width: 100rem) { :root { --sky-photo: url('/images/sky-1580.webp'); } }
+    @media (max-width: 42rem) { :root { --sky-photo: url('/images/sky-880.webp'); } }
+</style>
+<style>
+    #cosmos {
+        --sky-motion: paused;
+        --monochrome: grayscale(1) contrast(1.22) brightness(0.84);
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 auto;
+        height: clamp(47rem, 66vw, 64rem);
+        overflow: clip;
+        pointer-events: none;
+        user-select: none;
+        mask-image: linear-gradient(#000 49%, transparent 97%);
+    }
+    :global(body:has(.navigation[data-motion='on']):not(:has(dialog[open]))) #cosmos[data-visible] {
+        --sky-motion: running;
+    }
+    /* The glass renderer samples elements whose boxes intersect its lens. */
+    picture {
+        position: absolute;
+        inset: 0;
+    }
+    .nebula {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 46%;
+        filter: var(--monochrome);
+        animation: drift 46s ease-in-out -11s infinite alternate;
+        animation-play-state: var(--sky-motion);
+    }
+    .liquid-reveal {
+        position: absolute;
+        inset: 0 auto auto 0;
+        z-index: 1;
+    }
+    /* Mask only the color layer. A backdrop filter can expose the whole sky in WebKit. */
+    @supports (mask-image: radial-gradient(black, transparent)) {
+        #cosmos[data-soft-reveal] .soft-reveal {
+            position: absolute;
+            inset: 0;
+            mask-image: radial-gradient(circle var(--spread) at var(--spot), black 66%, transparent);
+        }
+        #cosmos[data-soft-reveal] .soft-reveal::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--soft-photo) 50% 46% / cover;
+            transform: var(--soft-transform);
+            filter: saturate(1.4);
+        }
+    }
+    .stars,
+    .near-stars {
+        position: absolute;
+        inset: -12%;
+        background: url('/stars.svg') repeat;
+        animation: sail 49s linear -17s infinite alternate;
+        animation-play-state: var(--sky-motion);
+    }
+    .near-stars {
+        translate: 0 var(--travel, 0px);
+        background-size: 1080px auto;
+        background-position: 55% 32%;
+        animation: sail 30s linear -7s infinite alternate-reverse, shimmer 8s ease-in-out -4s infinite alternate;
+        animation-play-state: var(--sky-motion);
+    }
+    .sparks {
+        position: absolute;
+        inset: 0;
+        translate: 0 calc(1.5 * var(--travel, 0px));
+    }
+    .glint {
+        position: absolute;
+        width: 1.125rem;
+        aspect-ratio: 1;
+        top: 24%;
+        left: 19%;
+        background:
+            radial-gradient(ellipse 52% 6% at center, white, transparent),
+            radial-gradient(ellipse 6% 52% at center, white, transparent),
+            radial-gradient(circle, white, transparent 22%);
+        animation: sparkle 11s linear -3s infinite;
+        animation-play-state: var(--sky-motion);
+    }
+    .glint:nth-child(2) {
+        left: 86%;
+        top: 51%;
+        animation-delay: -7s;
+        animation-duration: 15s;
+    }
+    .glint:nth-child(3) {
+        left: 10%;
+        top: 64%;
+        width: 0.875rem;
+        animation-duration: 13s;
+    }
+    .meteor {
+        position: absolute;
+        top: 10%;
+        right: 4%;
+        width: clamp(4rem, 10vw, 10rem);
+        height: 1px;
+        background: linear-gradient(90deg, white, #ffffff77 18%, transparent);
+        transform-origin: left;
+        opacity: 0;
+        animation: crossing 29s ease-out 5s infinite;
+        animation-play-state: var(--sky-motion);
+    }
+    .meteor::before {
+        content: '';
+        position: absolute;
+        inset: -1px auto auto 0;
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 0 8px 2px #fff8;
+    }
+    @keyframes sparkle {
+        0%, 26%, 100% { opacity: 0; transform: scale(0.4); }
+        12% { opacity: 0.8; transform: scale(1); }
+    }
+    @keyframes crossing {
+        0% { opacity: 0; transform: rotate(-27deg) translateX(6vw) scaleX(0.1); }
+        1% { opacity: 0.8; }
+        3.3% { opacity: 0; transform: rotate(-27deg) translateX(-18vw) scaleX(1.1); }
+    }
+    #cosmos::after {
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(ellipse 56% 39% at 50% 40%, #080808ed, #08080895 55%, transparent),
+            linear-gradient(#09090914, transparent 17%, #0808082b 36%, transparent 57%, #0a0a0ac4 84%);
+        content: '';
+    }
+    :global(body:not([data-home])) #cosmos {
+        height: 42rem;
+        opacity: 0.5;
+        mask-image: linear-gradient(#000, transparent);
+    }
+    @keyframes drift {
+        from { transform: scale(1.18) translate(-1%, 1%) rotate(-3deg); }
+        to { transform: scale(1.32) translate(2%, -2%) rotate(1deg); }
+    }
+    @keyframes sail {
+        from { transform: translate(-4%, 2%); }
+        to { transform: translate(4%, -3%); }
+    }
+    @keyframes shimmer {
+        from { opacity: 0.32; }
+        to { opacity: 0.98; }
+    }
+    @media (max-width: 42rem) {
+        #cosmos {
+            height: clamp(41rem, 94svh, 53rem);
+        }
+        #cosmos::after {
+            background:
+                radial-gradient(ellipse 75% 40% at 50% 41%, #080808de, #08080898 60%, transparent),
+                linear-gradient(#0001, transparent 35%, #0a0a0aaf 80%);
+        }
+    }
+    @media (forced-colors: active) {
+        #cosmos {
+            display: none;
+        }
+    }
+</style>

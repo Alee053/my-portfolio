@@ -1,8 +1,10 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
+import CollectionHeader from '../components/CollectionHeader.astro';
 import ProjectsBrowser from '../components/ProjectsBrowser.svelte';
 import { getCollection } from 'astro:content';
 import { SITE } from '../lib/site';
+import { projectHref } from '../lib/content';
 
 const projectsData = (await getCollection('projects'))
     .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))
@@ -13,7 +15,7 @@ const projectsData = (await getCollection('projects'))
 
 const projectsUrl = new URL('/projects/', SITE.url).toString();
 const description =
-    "SaaS products and custom software built with Devs Haus, alongside Alejandro Castro's projects in AI, algorithms, robotics, and simulation.";
+    "Webby Commerce and client software built at Webby, alongside Alejandro Castro's projects in AI, algorithms, robotics, and simulation.";
 const structuredData = [
     {
         '@type': 'CollectionPage',
@@ -30,14 +32,15 @@ const structuredData = [
         name: 'Projects by Alejandro Castro',
         numberOfItems: projectsData.length,
         itemListOrder: 'https://schema.org/ItemListOrderAscending',
-        itemListElement: projectsData.map((project, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: project.name,
-            ...(project.demo_url || project.repo_url
-                ? { url: project.demo_url || project.repo_url }
-                : {}),
-        })),
+        itemListElement: projectsData.map((project, index) => {
+            const href = projectHref(project);
+            return {
+                '@type': 'ListItem',
+                position: index + 1,
+                name: project.name,
+                url: href ? new URL(href, SITE.url).toString() : undefined,
+            };
+        }),
     },
     {
         '@type': 'BreadcrumbList',
@@ -60,10 +63,9 @@ const structuredData = [
     description={description}
     structuredData={structuredData}
 >
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Projects</span>
-    </nav>
+    <CollectionHeader title="Projects">
+        Webby Commerce, client work at Webby, and my experiments in AI, algorithms,
+        and simulation.
+    </CollectionHeader>
     <ProjectsBrowser projects={projectsData} client:load />
 </Layout>

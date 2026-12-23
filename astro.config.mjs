@@ -2,6 +2,7 @@
 import { defineConfig } from 'astro/config';
 
 import svelte from '@astrojs/svelte';
+import react from '@astrojs/react';
 
 import tailwindcss from '@tailwindcss/vite';
 
@@ -21,6 +22,7 @@ export default defineConfig({
     site: 'https://alecastro.dev',
     integrations: [
         svelte(),
+        react(),
         sitemap({
             filter: (page) => !page.includes('/admin') && !page.endsWith('/llms.txt'),
         }),

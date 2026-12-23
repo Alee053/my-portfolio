@@ -1,35 +1,38 @@
 <script lang="ts">
-    import type { CollectionEntry } from 'astro:content';
-    import SectionLabel from '../components/subcomponents/SectionLabel.svelte';
+    import type { Project } from '../lib/content';
+    import Icon from '../components/subcomponents/Icon.svelte';
     import ProjectRow from '../components/subcomponents/ProjectRow.svelte';
 
-    export let projects: CollectionEntry<'projects'>['data'][] = [];
+    export let projects: Project[] = [];
 </script>
 
-<section
-    id="projects-section"
-    class="projects-section"
-    aria-labelledby="projects-title"
->
+<section id="projects-section" aria-labelledby="projects-title">
     <div class="section-heading">
-        <div>
-            <SectionLabel command="ls ~/projects" label="Projects" />
-            <h2 id="projects-title" class="section-heading__title">
-                Selected projects
-            </h2>
-        </div>
-        <a href="/projects" class="section-link"
-            >All projects <span aria-hidden="true">↗</span></a
-        >
+        <h2 id="projects-title" class="section-heading__title">Top work</h2>
+        <a href="/projects" class="section-link">
+            All projects <Icon name="arrow" size={17} />
+        </a>
     </div>
-    <div>
-        {#each projects as project}<ProjectRow {project} />{/each}
+    <div class="project-grid">
+        {#each projects as project}
+            <ProjectRow {project} featured />
+        {/each}
     </div>
 </section>
 
 <style>
-    .projects-section {
-        margin-top: 4.5rem;
-        scroll-margin-top: 2rem;
+    section {
+        scroll-margin-top: -1rem;
+    }
+    .project-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.17fr) repeat(2, minmax(0, 1fr));
+        gap: clamp(1rem, 1.5vw, 1.5rem);
+    }
+    @media (max-width: 56rem) {
+        .project-grid {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.375rem;
+        }
     }
 </style>

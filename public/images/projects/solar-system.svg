@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <title>Solar system simulation</title>
+  <defs>
+    <radialGradient id="sky">
+      <stop stop-color="#653650"/><stop offset=".45" stop-color="#251e43"/><stop offset="1" stop-color="#111128"/>
+    </radialGradient>
+    <radialGradient id="corona">
+      <stop stop-color="#ffe392"/><stop offset=".5" stop-color="#fc8a52" stop-opacity=".4"/><stop offset="1" stop-color="#ff7037" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="star" x2="0" y2="1">
+      <stop stop-color="#fff5ae"/><stop offset="1" stop-color="#ffa346"/>
+    </linearGradient>
+    <radialGradient id="planet" cx=".25" cy=".7" r=".75">
+      <stop stop-color="#f0eaff"/><stop offset=".42" stop-color="#a685ff"/><stop offset=".9" stop-color="#6042ba"/><stop offset="1" stop-color="#8167dc"/>
+    </radialGradient>
+    <pattern id="stars" patternUnits="userSpaceOnUse" width="190" height="142">
+      <path fill="#c9c5fc" opacity=".8" d="M6 54h3v3H6zm65-24h2v2h-2zm47 63h2v2h-2zm51 30h3v3h-3zM153 14h2v2h-2zM42 118h2v2h-2z"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <rect width="800" height="500" fill="url(#stars)"/>
+  <g transform="translate(400 250) rotate(-23)">
+    <g fill="none" stroke="#c1acf7" stroke-opacity=".47" stroke-width="1.5">
+      <ellipse rx="130" ry="70"/><ellipse rx="210" ry="112"/><ellipse rx="302" ry="159"/>
+      <ellipse rx="390" ry="205"/><ellipse rx="514" ry="270" stroke-dasharray="10 7"/>
+    </g>
+    <circle r="145" fill="url(#corona)"/>
+    <circle r="53" fill="url(#star)"/>
+    <circle cx="-120" cy="-27" r="10" fill="#ed998d"/>
+    <circle cx="120" cy="92" r="17" fill="#71d6f1"/>
+    <circle cx="-208" cy="115" r="27" fill="url(#planet)" transform="rotate(180 -208 115)"/>
+    <circle cx="359" cy="-80" r="38" fill="url(#planet)"/>
+    <path d="M322-85a58 8 0 1 0 74 0" stroke="#d3b7ff" stroke-width="4" fill="none"/>
+    <circle cx="-342" cy="-98" r="12" fill="#dbb6ff"/>
+  </g>
+</svg>

@@ -1,187 +1,126 @@
-<script>
+<script lang="ts">
     import BaseModal from './BaseModal.svelte';
+    import Icon from './subcomponents/Icon.svelte';
     import { SITE } from '../lib/site';
-
-    const { name, role } = SITE;
-    const education = 'UCB San Pablo, Systems Engineering';
-    const gpa = 'GPA 3.8/4.0, full scholarship';
-    const location = 'Cochabamba, Bolivia';
-    const focus = 'Full-stack development, SaaS products, system design';
-    const interests = 'Applied AI, algorithms, and developer tools';
 </script>
 
-<BaseModal title="About" filename="about.md" eventName="toggle-about-modal">
-    <p class="modal-intro">
-        <span class="modal-kicker">Identity</span>
-        Software engineer, entrepreneur, and CTO at Devs Haus. I lead engineering
-        and build SaaS products and custom business software with our team. Studying
-        Systems Engineering at UCB San Pablo.
+<BaseModal id="about-modal" title="About me">
+    <p>
+        I’m Alejandro Castro, a software engineer based in Cochabamba, Bolivia.
+        I study Systems Engineering at UCB San Pablo.
     </p>
 
-    <div class="modal-list modal-list--facts">
-        <div class="info-block info-block--accent">
-            <div class="modal-kicker">Name</div>
-            <div class="info-block__value">{name}</div>
-        </div>
-
-        <div class="info-block">
-            <div class="modal-kicker">Role</div>
-            <div class="info-block__value">{role} at {SITE.company}</div>
-        </div>
-
-        <div class="info-block">
-            <div class="modal-kicker">Education</div>
-            <div class="info-block__value">{education}</div>
-            <div class="info-block__note">{gpa}</div>
-        </div>
-
-        <div class="info-block">
-            <div class="modal-kicker">Location</div>
-            <div class="info-block__value">{location}</div>
-        </div>
-
-        <div class="info-block">
-            <div class="modal-kicker">Focus</div>
-            <div class="info-block__value">{focus}</div>
-        </div>
-    </div>
-
-    <section class="modal-section">
-        <h3 class="modal-kicker modal-section__heading">Awards</h3>
-        <div class="modal-list">
-            <div class="award-item">
-                <span class="award-item__marker" aria-hidden="true">&gt;</span>
-                <div>
-                    <div class="award-item__title">IOI 2022 representative</div>
-                    <div class="award-item__note">
-                        Bolivia, International Olympiad in Informatics
-                    </div>
-                </div>
-            </div>
-            <div class="award-item">
-                <span class="award-item__marker" aria-hidden="true">&gt;</span>
-                <div>
-                    <div class="award-item__title">Conecta Mentora fellow</div>
-                    <div class="award-item__note">
-                        U.S. Embassy, top 6% selection
-                    </div>
-                </div>
-            </div>
-            <div class="award-item">
-                <span class="award-item__marker" aria-hidden="true">&gt;</span>
-                <div>
-                    <div class="award-item__title">Valedictorian</div>
-                    <div class="award-item__note">
-                        Colegio San Agustín, rank 1/145
-                    </div>
-                </div>
-            </div>
+    <section>
+        <h3>Co-founder &amp; CTO at {SITE.company}</h3>
+        <p>
+            My team and I build Webby Commerce, a platform that helps merchants sell
+            online and in stores. We also build custom software for clients like JM
+            Repuestos Automotores.
+        </p>
+        <div class="company-links">
+            <a href={SITE.companyUrl} target="_blank" rel="noopener noreferrer">
+                About {SITE.company}
+                <Icon name="external" size={15} />
+            </a>
+            <a href={SITE.companyGithub} target="_blank" rel="noopener noreferrer">
+                {SITE.company} on GitHub
+                <Icon name="external" size={15} />
+            </a>
         </div>
     </section>
 
-    <section class="modal-section">
-        <h3 class="modal-kicker modal-section__heading">CTO at Devs Haus</h3>
-        <div class="work-description">
-            <p>
-                I lead the technical direction and work with our team to take
-                products from idea to production: Webby, a commerce SaaS
-                platform, and custom software for clients such as JM Repuestos
-                Automotores.
-            </p>
+    <section>
+        <h3>Education and awards</h3>
+        <ul>
+            <li>
+                Represented Bolivia at the 2022 International Olympiad in Informatics
+                (IOI).
+            </li>
+            <li>Earned a full scholarship at UCB San Pablo, with a 3.8/4.0 GPA.</li>
+            <li>Selected for the U.S. Embassy’s Conecta Mentora fellowship (top 6%).</li>
+            <li>Graduated first in a class of 145 at Colegio San Agustín.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Technical interests</h3>
+        <p>
+            Full-stack development, system design, applied AI, algorithms, and developer
+            tools.
+        </p>
+    </section>
+    <section class="credits">
+        <h3>Behind this site</h3>
+        <p>
+            The background shows the
             <a
-                href={SITE.companyUrl}
+                href="https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/"
                 target="_blank"
-                rel="noopener noreferrer"
-                class="company-link focus-ring">Explore Devs Haus ↗</a
+                rel="noopener noreferrer">Tarantula Nebula</a
             >
-        </div>
-    </section>
-
-    <section class="modal-section">
-        <h3 class="modal-kicker modal-section__heading">Technical interests</h3>
-        <div class="work-description">
-            <p>{interests}</p>
-        </div>
+            through Webb’s NIRCam. The sky and project cards reveal its colors as you explore.
+            Image by NASA, ESA, CSA, STScI,
+            and the Webb ERO Production Team.
+        </p>
     </section>
 </BaseModal>
 
 <style>
-    .modal-intro {
-        margin: 0;
+    p,
+    ul {
         color: var(--ink-muted);
     }
-
-    .modal-kicker {
-        display: block;
-        margin-bottom: 0.3rem;
-        color: var(--ink-accent);
-        font-size: 0.6875rem;
-        letter-spacing: 0.02em;
-        line-height: 1.4;
+    section {
+        margin-top: 1.5rem;
+        border-top: 1px solid var(--ink-line);
+        padding-top: 1.25rem;
     }
-
-    .modal-list {
-        display: grid;
-        gap: 1rem;
+    h3 {
+        margin-bottom: 0.625rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        letter-spacing: -0.035em;
     }
-
-    .modal-list--facts {
-        margin-top: 2rem;
-        gap: 0.75rem;
-    }
-
-    .info-block {
-        border-left: 2px solid var(--ink-line);
-        padding: 0.75rem 0 0.75rem 1rem;
-    }
-
-    .info-block--accent {
-        border-color: var(--ink-accent);
-    }
-
-    .info-block__value {
-        color: var(--ink-text);
-    }
-
-    .info-block__note,
-    .award-item__note,
-    .work-description {
-        color: var(--ink-muted);
-        font-size: 0.75rem;
-    }
-
-    .modal-section {
-        margin-top: 2.5rem;
-    }
-
-    .modal-section__heading {
-        margin-bottom: 1rem;
-    }
-
-    .award-item {
+    .company-links {
         display: flex;
-        align-items: flex-start;
-        gap: 0.75rem;
+        flex-wrap: wrap;
+        gap: 0 1.25rem;
     }
-
-    .award-item__marker {
-        color: var(--ink-accent);
-        line-height: 1.7;
-    }
-
-    .award-item__title {
-        color: var(--ink-text);
-    }
-
-    .work-description p {
-        margin: 0;
-    }
-
-    .company-link {
+    a {
         display: inline-flex;
         min-height: 2.75rem;
         align-items: center;
+        gap: 0.5rem;
         margin-top: 0.5rem;
         color: var(--ink-accent);
+        font-size: 0.9375rem;
+    }
+    a:hover {
+        text-decoration: underline;
+        color: var(--ink-text);
+    }
+    .credits p {
+        font-size: 0.875rem;
+    }
+    .credits a {
+        display: inline;
+        font-size: inherit;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    ul {
+        display: grid;
+        gap: 0.75rem;
+    }
+    li {
+        position: relative;
+        padding-left: 1rem;
+    }
+    li::before {
+        position: absolute;
+        left: 0;
+        color: var(--ink-accent);
+
+        content: '•';
     }
 </style>

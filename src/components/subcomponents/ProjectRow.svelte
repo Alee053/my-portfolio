@@ -1,248 +1,292 @@
 <script lang="ts">
-    import type { CollectionEntry } from 'astro:content';
+    import { projectHref, projectLinks, type Project } from '../../lib/content';
+    import { demos, hasDemo } from '../../lib/demos';
+    import Icon from './Icon.svelte';
+    import ProjectArt from './ProjectArt.svelte';
 
-    export let project: CollectionEntry<'projects'>['data'];
-    $: primaryUrl =
-        project.demo_url ||
-        project.repo_url ||
-        (project.blog_slug ? `/blog/${project.blog_slug}` : '');
+    export let project: Project;
+    export let featured = false;
+    $: demo = hasDemo(project.id) ? demos[project.id] : null;
+    $: primaryUrl = projectHref(project);
+    $: links = projectLinks(project).filter((link) => link.url !== primaryUrl);
+    $: external = primaryUrl?.startsWith('https://');
 </script>
 
-<article class="project-row" class:project-row--visual={Boolean(project.image)}>
-    <div class="project-copy">
-        <div class="project-context">
-            {#if project.year}<time datetime={String(project.year)}
-                    >{project.year}</time
-                >{/if}
-            {#if project.category}<span>{project.category}</span>{/if}
-            {#if project.status}<span
-                    class="project-status"
-                    class:is-live={project.status === 'In production'}
-                    >{project.status}</span
-                >{/if}
-        </div>
-        <h3>
-            {#if primaryUrl}<a
+<article class="sky-card" class:featured class:illustrated={project.image} id={`work-${project.id}`}>
+    <span class="sky-window" aria-hidden="true"></span>
+    <ProjectArt {project} {featured} />
+    <div class="copy">
+        {#if !featured}
+            <div class="context">
+                <time datetime={String(project.year)}>{project.year}</time>
+                {#if project.company}<span>{project.company}</span>{/if}
+                {#if project.category}<span>{project.category}</span>{/if}
+                {#if project.status}
+                    <span class:live={project.status === 'In production'}>
+                        {project.status}
+                    </span>
+                {/if}
+            </div>
+        {/if}
+        <svelte:element this={featured ? 'h3' : 'h2'} class="title">
+            {#if primaryUrl}
+                <a
                     href={primaryUrl}
-                    target={primaryUrl.startsWith('https://')
-                        ? '_blank'
-                        : undefined}
-                    rel={primaryUrl.startsWith('https://')
-                        ? 'noopener noreferrer'
-                        : undefined}
-                    >{project.name}<span aria-hidden="true"> ↗</span></a
-                >{:else}{project.name}{/if}
-        </h3>
-        <p class="project-description">{project.subtitle}</p>
-        {#if project.tags?.length}<ul
-                class="project-tags"
-                aria-label="Technologies"
-            >
-                {#each project.tags as tag}<li>{tag}</li>{/each}
-            </ul>{/if}
-        <div class="project-actions">
-            {#if project.demo_url}<a
-                    href={project.demo_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >Visit site <span aria-hidden="true">↗</span></a
-                >{/if}
-            {#if project.repo_url}<a
-                    href={project.repo_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >Source code <span aria-hidden="true">↗</span></a
-                >{/if}
-            {#if project.blog_slug}<a href={`/blog/${project.blog_slug}`}
-                    >Read article <span aria-hidden="true">→</span></a
-                >{/if}
-            {#each project.links || [] as link}<a
-                    href={link.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    >{link.label} <span aria-hidden="true">↗</span></a
-                >{/each}
-        </div>
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                >
+                    <span translate="no">{project.name}</span>
+                    <Icon name={external ? 'external' : 'arrow'} size={19} />
+                </a>
+            {:else}
+                {project.name}
+            {/if}
+        </svelte:element>
+        <p>
+            {#if demo && 'result' in demo}<strong>{demo.result}</strong> · {/if}
+            {featured && project.summary ? project.summary : project.subtitle}
+        </p>
+        {#if !featured && project.tags.length}
+            <ul aria-label="Technologies">
+                {#each project.tags as tag}
+                    <li>{tag}</li>
+                {/each}
+            </ul>
+        {/if}
+        {#if !featured && links.length}
+            <div class="links">
+                {#each links as link}
+                    {@const outbound = link.url.startsWith('https://')}
+                    <a href={link.url} target={outbound ? '_blank' : undefined}
+                        rel={outbound ? 'noopener noreferrer' : undefined}>
+                        {link.label}<span class="sr-only"> for {project.name}</span>
+                        <Icon name={outbound ? 'external' : 'arrow'} size={15} />
+                    </a>
+                {/each}
+            </div>
+        {/if}
     </div>
-    {#if project.image}
-        <a
-            class="project-preview"
-            href={primaryUrl || project.image.src}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Preview ${project.name}${primaryUrl ? ' website' : ' image'}`}
-        >
-            <img
-                src={project.image.src}
-                alt={project.image.alt}
-                width="1440"
-                height="1200"
-                loading="lazy"
-                decoding="async"
-            />
-            <span class="project-preview__caption" aria-hidden="true"
-                >{project.company || project.name}<span>↗</span></span
-            >
-        </a>
-    {/if}
 </article>
 
 <style>
-    .project-row {
+    article {
+        --corner: 1.875rem;
+        position: relative;
+        min-width: 0;
+        padding: clamp(1.125rem, 2vw, 1.75rem);
+        background: linear-gradient(118deg, #ffffff0c, #ffffff03 68%), #121212b8;
+        border: 1px solid var(--ink-line);
+        border-radius: var(--corner);
+        box-shadow: var(--glass-edge);
+    }
+    .illustrated {
         display: grid;
-        min-width: 0;
-        border-top: 1px solid var(--ink-line);
-        padding-block: 1.75rem;
-    }
-    .project-row:last-child {
-        border-bottom: 1px solid var(--ink-line);
-    }
-    .project-row--visual {
-        grid-template-columns: minmax(0, 1fr) minmax(10rem, 31%);
+        grid-template-columns: minmax(0, 31%) minmax(0, 1fr);
+        gap: clamp(1.5rem, 3.5vw, 3.125rem);
         align-items: center;
-        gap: 2rem;
     }
-    .project-copy {
+    .copy {
         min-width: 0;
     }
-    .project-context {
+    .context,
+    ul,
+    .links {
         display: flex;
+        align-items: center;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem 1rem;
-        margin-bottom: 0.75rem;
-        color: var(--ink-muted);
-        font-size: 0.625rem;
-    }
-    .project-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.375rem;
-    }
-    .project-status.is-live {
-        color: var(--ink-accent);
-    }
-    .project-status.is-live::before {
-        width: 0.3125rem;
-        height: 0.3125rem;
-        background: currentColor;
-        content: '';
-    }
-    h3 {
-        margin: 0 0 0.75rem;
-        font-family: var(--font-display);
-        font-size: clamp(1rem, 1.7vw, 1.25rem);
-        font-weight: 500;
-        letter-spacing: -0.045em;
-        line-height: 1.5;
-        overflow-wrap: anywhere;
-    }
-    h3 a {
-        text-decoration: none;
-    }
-    h3 a span {
-        color: var(--ink-muted);
-        font-family: var(--font-mono);
-        font-size: 0.875rem;
-    }
-    h3 a:hover,
-    h3 a:hover span {
-        color: var(--ink-accent);
-    }
-    .project-description {
-        max-width: 68ch;
-        margin: 0;
+        gap: 0.375rem 0.875rem;
         color: var(--ink-muted);
         font-size: 0.8125rem;
-        line-height: 1.9;
+        line-height: 1.45;
+    }
+    .context {
+        margin-bottom: 0.625rem;
+    }
+    .context span {
+        display: inline-flex;
+        gap: 0.875rem;
+        align-items: center;
+    }
+    .context span::before {
+        content: '';
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    .context .live {
+        color: var(--ink-text);
+    }
+    .title {
+        font-size: clamp(1.35rem, 2.15vw, 1.875rem);
+        line-height: 1.24;
         overflow-wrap: anywhere;
     }
-    .project-tags {
+    .title a {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.25rem 0.75rem;
-        margin: 1rem 0 0;
-        padding: 0;
+        align-items: center;
+        gap: 0.75rem;
+        width: fit-content;
+    }
+    strong {
+        font-weight: 560;
+        color: var(--ink-text);
+    }
+    .title :global(svg) {
+        flex: none;
+    }
+    p {
+        max-width: 67ch;
+        margin-top: 0.65rem;
         color: var(--ink-muted);
-        font-size: 0.625rem;
-        list-style: none;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
     }
-    .project-tags li + li::before {
-        margin-right: 0.75rem;
-        color: #697563;
-        content: '/';
+    ul {
+        gap: 0.5rem;
+        margin-top: 1.125rem;
     }
-    .project-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 1.25rem;
-        margin-top: 0.625rem;
+    li {
+        padding: 0.28rem 0.8rem;
+        border-radius: 2rem;
+        background: #ffffff0d;
+        color: var(--tag-ink, #cecece);
+        overflow-wrap: anywhere;
     }
-    .project-actions a {
+    .links {
+        margin-top: 0.875rem;
+        gap: 0 1.5rem;
+    }
+    .links a {
+        position: relative;
+        z-index: 2;
         display: inline-flex;
         min-height: 2.75rem;
         align-items: center;
-        gap: 0.5rem;
-        color: var(--ink-accent);
-        font-size: 0.6875rem;
-        text-decoration: none;
-    }
-    .project-actions a:hover {
+        gap: 0.45rem;
         color: var(--ink-text);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    .links a:hover,
+    article:not(.featured) .title a:hover {
         text-decoration: underline;
         text-underline-offset: 4px;
     }
-    .project-preview {
-        display: block;
-        min-width: 0;
-        align-self: center;
-        border: 1px solid var(--ink-line);
-        background: var(--ink-900);
-        text-decoration: none;
-    }
-    .project-preview img {
-        display: block;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 7 / 5;
-        object-fit: cover;
-        object-position: top;
-        filter: grayscale(1) brightness(0.7);
-    }
-    .project-preview:hover img,
-    .project-preview:focus-visible img {
-        filter: none;
-    }
-    .project-preview__caption {
+    .featured {
+        --rim: 0.5rem;
+        --sky-shade: linear-gradient(110deg, #05050a44, #040408ba 28%, #040408ab 76%, #040408a0);
+        --sky-zoom: 1.75;
         display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding: var(--rim);
+        border-color: #ffffff30;
+        background: var(--glass-shade);
+        backdrop-filter: blur(26px);
+        box-shadow:
+            var(--glass-edge),
+            0 12px 36px #0002;
+    }
+    .featured.illustrated {
+        gap: 0;
+    }
+    .featured .copy {
+        padding: 1.25rem 1rem 1.125rem;
+    }
+    .featured .title {
+        font-size: clamp(1.125rem, 1.6vw, 1.44rem);
+        font-weight: 560;
+    }
+    .featured .title a {
+        width: 100%;
+        gap: 0.625rem;
         justify-content: space-between;
-        gap: 0.5rem;
-        border-top: 1px solid var(--ink-line);
-        padding: 0.625rem 0.75rem;
-        color: var(--ink-muted);
-        font-size: 0.5625rem;
     }
-    @media (max-width: 68rem) {
-        .project-row--visual {
-            gap: 1.25rem;
-            grid-template-columns: minmax(0, 1fr) minmax(8rem, 30%);
+    .title a::after {
+        z-index: 1;
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--corner);
+    }
+    .title a:focus-visible {
+        outline: none;
+    }
+    article:has(.title a:focus-visible) {
+        outline: 2px solid var(--ink-highlight);
+        outline-offset: 4px;
+    }
+    .featured p {
+        font-size: 0.9375rem;
+        margin-top: 0.625rem;
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .featured {
+            --lift: 5px;
+            transition: transform 490ms var(--ease-out);
+            transform: translateY(calc(var(--reveal) * var(--lift) * -1));
+        }
+        /* Keep the original bottom edge clickable while the card rises. */
+        .featured:hover .title a::after {
+            bottom: calc(-1 * var(--lift));
         }
     }
-    @media (max-width: 52rem) {
-        .project-row--visual {
-            grid-template-columns: minmax(0, 1fr);
+    @media (prefers-reduced-motion: no-preference) {
+        .title :global(svg) {
+            transition: transform 650ms var(--ease-out);
+            transform: translateX(calc(var(--reveal) * 3px));
         }
-        .project-preview {
-            max-width: 24rem;
+    }
+    @media (max-width: 56rem) {
+        .featured.illustrated {
+            display: grid;
+            grid-template-columns: 39% minmax(0, 1fr);
+            align-items: center;
+        }
+        .featured .copy {
+            padding: 1.25rem;
+        }
+        .featured .title {
+            font-size: 1.25rem;
+        }
+    }
+    @media (max-width: 42rem) {
+        article {
+            --corner: 1.625rem;
+        }
+        .illustrated,
+        .featured.illustrated {
+            /* On narrow screens the title moves above the artwork. */
+            --sky-shade: linear-gradient(
+                #05050899 4.75rem, #05050852 8rem, #050508b8 13rem, #050508c0
+            );
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .illustrated {
+            gap: 0.875rem;
+        }
+        .copy, .featured .copy {
+            display: contents;
+        }
+        .illustrated .title {
+            order: -1;
+        }
+        .title a {
             width: 100%;
+            justify-content: space-between;
         }
-        .project-preview img {
-            aspect-ratio: 2 / 1;
+        .context, ul, p, .links {
+            margin: 0;
         }
-    }
-    @media (hover: none) {
-        .project-preview img {
-            filter: grayscale(0.5) brightness(0.85);
+        .featured .title {
+            padding: 0.75rem 0.875rem 1rem;
+            font-size: clamp(1.0625rem, 5.1vw, 1.5rem);
+        }
+        .featured p {
+            padding: 0.25rem 0.875rem 0.875rem;
         }
     }
 </style>

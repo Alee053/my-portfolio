@@ -48,6 +48,8 @@ const person = {
         '@type': 'Organization',
         name: SITE.company,
         url: SITE.companyUrl,
+        sameAs: [SITE.companyGithub],
+        founder: { '@id': personId },
     },
     knowsAbout: [
         'Software engineering',

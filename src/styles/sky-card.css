@@ -1,0 +1,80 @@
+/* Each pane looks onto a different part of the same photograph as the hero. */
+.sky-card {
+    --reveal: 0;
+    --sky-position: 33% 16%;
+    --sky-zoom: 1.12;
+    --sky-shade: linear-gradient(108deg, #04040736, #040408c4 34%, #040408c4 75%, #04040772);
+    isolation: isolate;
+}
+.sky-card:nth-child(3n + 2) {
+    --sky-position: 58% 52%;
+}
+.sky-card:nth-child(3n) {
+    --sky-position: 77% 73%;
+}
+.sky-window {
+    position: absolute;
+    z-index: -1;
+    inset: -1px;
+    overflow: clip;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--reveal);
+}
+.sky-window::before,
+.sky-window::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+.sky-window::before {
+    background: var(--sky-photo) var(--sky-position) / cover;
+    filter: saturate(1.65);
+    transform-origin: var(--sky-position);
+    transform: scale(var(--sky-zoom));
+}
+.sky-window::after {
+    background: var(--sky-shade);
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px #ffffff54, inset 0 1px 2px #ffffff80;
+}
+.sky-card:is(:active, [data-touched], :has(:focus-visible)) {
+    --reveal: 1;
+    --ink-muted: #ebebeb;
+    --tag-ink: #eee;
+}
+@media (hover: hover) {
+    .sky-card:hover {
+        --reveal: 1;
+        --ink-muted: #ebebeb;
+        --tag-ink: #eee;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .sky-card {
+        --reveal-duration: 400ms;
+    }
+    .sky-card:is(:active, [data-touched]) {
+        --reveal-duration: 90ms;
+    }
+    .sky-window {
+        transition: opacity var(--reveal-duration) ease;
+    }
+    .sky-card :where(p, time, .context, li) {
+        transition: color var(--reveal-duration) ease;
+    }
+    .sky-window::before {
+        transform: scale(calc(var(--sky-zoom) + (1 - var(--reveal)) * 0.24));
+        transition: transform 900ms var(--ease-out);
+    }
+}
+@media (max-width: 42rem) {
+    .sky-card {
+        --sky-shade: linear-gradient(150deg, #05050840, #050508bc 45%, #050508c4 85%);
+    }
+}
+@media (forced-colors: active) {
+    .sky-window {
+        display: none;
+    }
+}

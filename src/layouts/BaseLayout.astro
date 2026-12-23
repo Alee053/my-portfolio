@@ -1,8 +1,12 @@
 ---
 import '../styles/globals.css';
-import Navbar from '../components/Navbar.svelte';
+import Navbar from '../components/Navbar';
+import Cosmos from '../components/Cosmos.astro';
 import ContactModal from '../components/ContactModal.svelte';
 import AboutModal from '../components/AboutModal.svelte';
+import Icon from '../components/subcomponents/Icon.svelte';
+import LocalTime from '../components/LocalTime.svelte';
+import Invitation from '../components/Invitation.astro';
 import SEO from '../components/SEO.astro';
 import { SITE } from '../lib/site';
 import { ClientRouter } from 'astro:transitions';
@@ -17,6 +21,7 @@ interface Props {
     keywords?: string[];
     robots?: string;
     structuredData?: Record<string, unknown>[];
+    showInvitation?: boolean;
 }
 
 const {
@@ -29,6 +34,7 @@ const {
     keywords,
     robots,
     structuredData,
+    showInvitation = true,
 } = Astro.props;
 
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.defaultTitle;
@@ -41,17 +47,17 @@ const fullTitle = title ? `${title} | ${SITE.name}` : SITE.defaultTitle;
         <meta name="viewport" content="width=device-width" />
         <link
             rel="icon"
-            href="/favicon-32.png"
+            href="/favicon-32.png?v=cosmos"
             type="image/png"
             sizes="32x32"
         />
         <link
             rel="icon"
-            href="/logo.svg?v=ac"
+            href="/favicon.svg"
             type="image/svg+xml"
             sizes="any"
         />
-        <meta name="theme-color" content="#000000" />
+        <meta name="theme-color" content="#0a0a0a" />
         <title>{fullTitle}</title>
         <SEO
             title={fullTitle}
@@ -65,63 +71,73 @@ const fullTitle = title ? `${title} | ${SITE.name}` : SITE.defaultTitle;
             robots={robots}
             structuredData={structuredData}
         />
+        {type !== 'article' && (
+            <link
+                rel="preload"
+                href="/fonts/syne-latin.woff2"
+                as="font"
+                type="font/woff2"
+                crossorigin
+            />
+        )}
         <link
             rel="preload"
-            href="/fonts/geist-mono-latin.woff2"
+            href="/fonts/onest-latin.woff2"
             as="font"
             type="font/woff2"
             crossorigin
         />
         <ClientRouter />
+        <script>
+            import '../lib/project-art';
+            import '../lib/clock';
+            // Rapid history navigation can cancel an earlier transition before
+            // its animation starts. Keep unexpected transition failures visible.
+            document.addEventListener(
+                'astro:before-swap',
+                ({ viewTransition, signal }) => {
+                    viewTransition?.ready.catch((error: unknown) => {
+                        if (
+                            signal.aborted &&
+                            error instanceof DOMException &&
+                            error.name === 'AbortError'
+                        ) return;
+                        throw error;
+                    });
+                }
+            );
+        </script>
 
         <slot name="head" />
     </head>
-    <body class="site-shell">
+    <body id="top" class="site-shell" data-home={Astro.url.pathname === '/' ? '' : undefined}>
+        <Cosmos />
         <a href="#main" class="skip-link">
             Skip to content
         </a>
-        <div class="workspace">
-            <header class="session-bar">
-                <div>
-                    <span class="session-bar__mark" aria-hidden="true">
-                        ▣
-                    </span>
-                    <span class="session-bar__identity">ale@portfolio</span>{' '}
-                    <span aria-hidden="true">: ~</span>
-                </div>
-                <div class="session-bar__location">
-                    Cochabamba, Bolivia <span aria-hidden="true">/</span> UTC−4
-                </div>
-            </header>
-            <div class="workspace-grid">
-                <Navbar
-                    initialPath={Astro.url.pathname}
-                    client:load
-                    transition:persist="navbar"
-                />
-                <main id="main" class="site-main" tabindex="-1">
-                    <div class="page-container">
-                        <slot />
-                    </div>
-                </main>
+        <header class="site-header">
+            <Navbar
+                initialPath={Astro.url.pathname}
+                client:load
+                transition:persist="navbar"
+            />
+        </header>
+        <main id="main" class="site-main" tabindex="-1">
+            <slot />
+        </main>
+        <footer>
+            {showInvitation && <Invitation />}
+            <div class="site-footer">
+                <span>© {new Date().getFullYear()} {SITE.name}</span>
+                <span class="location">
+                    <Icon name="pin" size={16} /> Cochabamba, Bolivia
+                    <LocalTime />
+                </span>
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+                <a href="#top">Back to top <Icon name="up" size={15} /></a>
             </div>
-            <footer class="site-footer">
-                <span>© {new Date().getFullYear()} Alejandro Castro</span>
-                <a href={`mailto:${SITE.email}`}>
-                    {SITE.email} <span aria-hidden="true">↗</span>
-                </a>
-            </footer>
-        </div>
-        <!-- About Modal -->
+        </footer>
         <AboutModal client:load transition:persist="about-modal" />
-
-        <!-- Contact Modal -->
-        <ContactModal
-            client:load
-            transition:persist="contact-modal"
-            githubUrl={SITE.github}
-            linkedInUrl={SITE.linkedin}
-            email={SITE.email}
-        />
+        <ContactModal client:load transition:persist="contact-modal" />
     </body>
 </html>
