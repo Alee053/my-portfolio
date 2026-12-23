@@ -2,6 +2,7 @@
 import Layout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { formatDate } from '../../lib/formatDate';
+import { readingMinutes } from '../../lib/content';
 import { SITE } from '../../lib/site';
 import '../../styles/article-typography.css';
 import 'katex/dist/katex.min.css';
@@ -54,6 +55,7 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
     keywords={post.data.tags}
     structuredData={structuredData}
 >
+    <div class="reading-progress" aria-hidden="true" data-glass-skip></div>
     <nav class="article-breadcrumb" aria-label="Breadcrumb">
         <a href="/">Home</a>
         <span class="article-breadcrumb__separator" aria-hidden="true">
@@ -81,6 +83,7 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
             <time datetime={new Date(post.data.date).toISOString()}>
                 {formatDate(post.data.date)}
             </time>
+            <span>{readingMinutes(post.body)} min read</span>
             {post.data.tags?.map((tag) => (
                 <span class="article-tag">{tag}</span>
             ))}
@@ -155,6 +158,7 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
 </Layout>
 
 <script>
+    import { trackReading } from '../../lib/reading';
     function initCopyButtons() {
         document.querySelectorAll('.article-content pre').forEach((pre) => {
             if (pre.querySelector('.copy-btn')) return;
@@ -220,7 +224,10 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
         }
     });
 
+    let stopTracking: (() => void) | undefined;
     function initArticle() {
+        stopTracking?.();
+        stopTracking = trackReading();
         initCopyButtons();
         document.querySelectorAll('.article-content .katex').forEach((math) => {
             equations.observe(math);
@@ -229,5 +236,8 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
 
     initArticle();
     document.addEventListener('astro:page-load', initArticle);
-    document.addEventListener('astro:before-swap', () => equations.disconnect());
+    document.addEventListener('astro:before-swap', () => {
+        equations.disconnect();
+        stopTracking?.();
+    });
 </script>

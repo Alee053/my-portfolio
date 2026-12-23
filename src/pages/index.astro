@@ -6,6 +6,7 @@ import HeroActions from '../components/HeroActions';
 import Projects from '../sections/Projects.svelte';
 import Blogs from '../sections/Blogs.svelte';
 import { SITE } from '../lib/site';
+import { summarizeBlog } from '../lib/content';
 
 const projects = (await getCollection('projects'))
     .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))
@@ -17,13 +18,7 @@ const blogs = (await getCollection('blog'))
             new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
     )
     .slice(0, 3)
-    .map((blog) => ({
-        title: blog.data.title,
-        description: blog.data.description || '',
-        tags: blog.data.tags || [],
-        slug: blog.slug,
-        date: blog.data.date,
-    }));
+    .map(summarizeBlog);
 
 const structuredData = [
     {

@@ -1,5 +1,17 @@
 /* Article reading, code, math, and table layouts. */
 
+.reading-progress {
+    position: fixed;
+    z-index: 12;
+    inset: 0 0 auto;
+    height: 3px;
+    background: linear-gradient(90deg, #a5a5a5, #fff);
+    box-shadow: 0 0 10px #fff4;
+    pointer-events: none;
+    transform-origin: left;
+    transform: scaleX(0);
+}
+
 .article-header {
     margin-bottom: 1rem;
     padding: 0 0 2rem;
@@ -167,6 +179,13 @@
     padding-left: 2rem;
 }
 
+.article-toc__link[aria-current] {
+    color: white;
+    background: #ffffff12;
+    font-weight: 600;
+    box-shadow: inset 2px 0 #fff;
+    border-radius: 0 0.5rem 0.5rem 0;
+}
 .article-toc__link:hover {
     background: var(--ink-900);
     color: var(--ink-accent);

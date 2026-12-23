@@ -7,14 +7,16 @@
     export let resultCount: number;
     export let searchQuery = '';
     export let activeTags: string[] = [];
+    export let groups: string[] = [];
+    export let group = 'All';
 
     let search: HTMLInputElement;
     let showTags = false;
     $: isProject = kind === 'project';
-    $: tags = [...new Set(items.flatMap((item) => item.tags))].sort((a, b) =>
-        a.localeCompare(b, 'en')
-    );
-    $: filtered = activeTags.length > 0 || searchQuery.trim() !== '';
+    $: tags = [...new Set(items.flatMap((item) => item.tags))]
+        .filter((tag) => !isProject || (tag !== 'AI' && tag !== 'AI/ML'))
+        .sort((a, b) => a.localeCompare(b, 'en'));
+    $: filtered = group !== 'All' || activeTags.length > 0 || searchQuery.trim() !== '';
 
     function toggleTag(tag: string) {
         activeTags = activeTags.includes(tag)
@@ -28,12 +30,22 @@
     }
 
     function clearFilters() {
+        group = 'All';
         activeTags = [];
         clearSearch();
     }
 </script>
 
 <div class="browser-tools">
+    {#if groups.length}
+        <div class="project-groups" role="group" aria-label="Project categories">
+            {#each groups as label}
+                <button type="button" aria-pressed={group === label} onclick={() => (group = label)}>
+                    {label}
+                </button>
+            {/each}
+        </div>
+    {/if}
     <div class="browser-field search-control">
         <label for={`${kind}-search`}>
             <Icon name="search" size={20} />
@@ -75,7 +87,7 @@
             onclick={() => (showTags = !showTags)}
         >
             <Icon name="filter" size={18} />
-            <span>Filter by tag{activeTags.length ? ` (${activeTags.length})` : ''}</span>
+            <span>{isProject ? 'More filters' : 'Filter by tag'}</span>
             <Icon name="chevron" size={17} />
         </button>
         <div class="browser-filters" id={`${kind}-tags`} hidden={!showTags}>
@@ -95,15 +107,31 @@
                 </button>
             {/each}
         </div>
+        {#if activeTags.length && !showTags}
+            <div class="active-filters" role="group" aria-label="Active filters">
+                {#each activeTags as tag}
+                    <button
+                        type="button"
+                        class="filter-chip"
+                        aria-label={`Remove ${tag} filter`}
+                        onclick={() => {
+                            toggleTag(tag);
+                            search.focus({ preventScroll: true });
+                        }}
+                    >
+                        {tag} <Icon name="close" size={14} />
+                    </button>
+                {/each}
+            </div>
+        {/if}
     {/if}
 </div>
 
 <div class="browser-results">
     <p class="browser-result-count" role="status">
-        {resultCount} of {items.length}
-        {kind}{items.length === 1 ? '' : 's'}
+        {resultCount} {kind}{resultCount === 1 ? '' : 's'}{filtered ? ' found' : ''}
     </p>
-    {#if filtered}
+    {#if filtered && resultCount}
         <button
             type="button"
             onclick={clearFilters}

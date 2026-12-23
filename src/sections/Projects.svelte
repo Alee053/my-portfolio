@@ -10,7 +10,7 @@
     <div class="section-heading">
         <h2 id="projects-title" class="section-heading__title">Top work</h2>
         <a href="/projects" class="section-link">
-            All projects <Icon name="external" size={17} />
+            All projects <Icon name="arrow" size={17} />
         </a>
     </div>
     <div class="project-grid">

@@ -6,6 +6,47 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
     column-gap: 0.875rem;
 }
+.project-groups {
+    display: flex;
+    align-items: center;
+    border-radius: 99rem;
+    box-shadow: var(--glass-edge);
+    background: var(--glass-shade);
+    border: 1px solid var(--ink-line);
+    padding: 0.25rem;
+}
+.project-groups button {
+    flex: 1 0 auto;
+    padding-inline: clamp(0.4rem, 1.1vw, 1.125rem);
+    min-height: 2.5rem;
+    border-radius: inherit;
+    font-size: 0.875rem;
+    color: #d6d6d6;
+    outline-offset: 1px;
+}
+.project-groups button:hover {
+    background-color: #ffffff12;
+}
+.project-groups button[aria-pressed='true'] {
+    color: #111;
+    background: linear-gradient(#fff, #dadada);
+    box-shadow: inset 0 1px 1px #fff, 0 1px 8px #0002;
+}
+@media (min-width: 74rem) {
+    .browser-tools:has(.project-groups) {
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+}
+@media (max-width: 73.999rem) {
+    .project-groups {
+        grid-column: 1 / -1;
+        justify-self: start;
+        margin-bottom: 0.875rem;
+    }
+    .project-groups button {
+        padding-inline: 1.125rem;
+    }
+}
 .browser-field {
     position: relative;
     display: flex;
@@ -108,12 +149,24 @@
 .filter-control[aria-expanded='true'] svg:last-child {
     transform: rotate(180deg);
 }
-.browser-filters:not([hidden]) {
+.browser-filters:not([hidden]),
+.active-filters {
     grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
     gap: 0.55rem;
     margin-top: 1.25rem;
+}
+.browser-filters:not([hidden]) {
+    max-height: 12rem;
+    overflow-y: auto;
+    padding: 0.5rem;
+    margin-inline: -0.5rem;
+    scrollbar-width: thin;
+}
+.active-filters .filter-chip {
+    background: #ffffff21;
+    color: white;
 }
 .filter-chip {
     display: inline-flex;
@@ -192,6 +245,7 @@
     }
 }
 @media (prefers-reduced-motion: no-preference) {
+    .project-groups button,
     .browser-field,
     .filter-chip {
         transition:
@@ -221,12 +275,23 @@
     .browser-field:has(:focus-visible) {
         outline-color: Highlight;
     }
-    .filter-chip[aria-pressed='true'] {
+    :is(.filter-chip, .project-groups button)[aria-pressed='true'] {
         text-decoration: underline;
         text-underline-offset: 0.25rem;
     }
 }
 @media (max-width: 52rem) {
+    .project-groups {
+        margin-bottom: 0;
+        justify-self: stretch;
+        min-width: 0;
+        flex-wrap: wrap;
+        border-radius: 1.625rem;
+    }
+    .project-groups button {
+        padding-inline: 0.25rem;
+        font-size: clamp(0.8125rem, 3.5vw, 0.9375rem);
+    }
     .browser-tools {
         grid-template-columns: minmax(0, 1fr) auto;
         gap: 0.75rem;

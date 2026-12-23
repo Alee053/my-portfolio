@@ -9,7 +9,10 @@
 
 <article class="sky-card">
     <span class="sky-window" aria-hidden="true"></span>
-    <time datetime={new Date(blog.date).toISOString()}>{formatDate(blog.date)}</time>
+    <div class="metadata">
+        <time datetime={new Date(blog.date).toISOString()}>{formatDate(blog.date)}</time>
+        <span>{blog.minutes} min read</span>
+    </div>
     <div>
         <svelte:element this={featured ? 'h3' : 'h2'} class="title">
             <a href={`/blog/${blog.slug}`}>
@@ -40,10 +43,17 @@
         padding: clamp(1.5rem, 3.25vw, 2.75rem);
         box-shadow: var(--glass-edge);
     }
-    time {
+    .metadata {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.375rem 1rem;
         color: var(--ink-muted);
         font-size: 0.9375rem;
         font-variant-numeric: tabular-nums;
+    }
+    .metadata span {
+        font-size: 0.8125rem;
+        white-space: nowrap;
     }
     .title {
         font-size: clamp(1.375rem, 2.2vw, 1.875rem);
@@ -122,6 +132,11 @@
         }
     }
     @media (max-width: 52rem) {
+        .metadata {
+            padding-right: 3rem;
+            align-items: baseline;
+            font-size: 0.8125rem;
+        }
         article {
             grid-template-columns: minmax(0, 1fr);
             gap: 1.25rem;
