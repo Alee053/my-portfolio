@@ -1,0 +1,19 @@
+name: F1 AI
+subtitle: I trained a simulated race driver with PPO. Raising the speed threshold on straights saved 2.29 seconds on average across 50 pairs of clean laps. Finishes dropped from 72 to 65 out of 75 attempts.
+summary: A simulated race driver that learns to steer, accelerate, and brake with reinforcement learning.
+year: 2026
+category: Reinforcement learning
+repo_url: https://github.com/Alee053/f1-ai
+image:
+  src: /images/projects/f1-ai.webp
+  alt: A red race car approaching a left turn on validation track 100, seen from the chase camera.
+links:
+  - label: Experiment results
+    url: https://github.com/Alee053/f1-ai/tree/main/experimentos/ritmo_ppo
+tags:
+  - AI/ML
+  - Python
+  - PyTorch
+  - Gymnasium
+  - PPO
+order: 3
