@@ -1,5 +1,5 @@
 name: F1 AI
-subtitle: I trained a simulated race driver with PPO. Raising the speed threshold on straights saved 2.29 seconds on average across 50 pairs of clean laps. Finishes dropped from 72 to 65 out of 75 attempts.
+subtitle: I trained a simulated driver with PPO. A higher speed threshold on straights cut lap times across 50 matched pairs, but finishes fell from 72 to 65 in 75 attempts.
 summary: A simulated race driver that learns to steer, accelerate, and brake with reinforcement learning.
 year: 2026
 category: Reinforcement learning

@@ -85,6 +85,7 @@ const fullTitle = title ? `${title} | ${SITE.name}` : SITE.defaultTitle;
         />
         <ClientRouter />
         <script>
+            import '../lib/project-art';
             // Rapid history navigation can cancel an earlier transition before
             // its animation starts. Keep unexpected transition failures visible.
             document.addEventListener(

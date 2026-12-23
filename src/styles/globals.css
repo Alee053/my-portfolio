@@ -316,11 +316,18 @@ p {
     }
 }
 @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(preview-webby),
+    ::view-transition-group(preview-jm-repuestos),
+    ::view-transition-group(preview-ai-2048),
+    ::view-transition-group(preview-f1-ai) {
+        animation-duration: 460ms;
+        animation-timing-function: var(--ease-out);
+    }
     .section-link svg {
         transition: transform 300ms var(--ease-out);
     }
     .section-link:hover svg {
-        transform: translate(2px, -2px);
+        transform: translateX(3px);
     }
     .glass-control:not([data-glass-ready]) {
         transition:

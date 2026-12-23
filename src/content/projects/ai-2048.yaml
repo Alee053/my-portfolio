@@ -1,6 +1,6 @@
 name: AI 2048
 subtitle: A 2048 agent that combines PPO reinforcement learning, C++ expectimax search, and Bayesian optimization.
-summary: A 2048 player that pairs reinforcement learning with C++ expectimax search.
+summary: An agent that combines reinforcement learning with search in C++.
 category: Hybrid RL and search
 year: 2025
 repo_url: https://github.com/Alee053/AI2048

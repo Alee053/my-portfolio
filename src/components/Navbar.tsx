@@ -13,6 +13,7 @@ const links = [
 const pauseKey = 'portfolio:paused';
 
 function currentPage(path: string) {
+    if (path.startsWith('/projects/')) return '/projects';
     if (/^\/blogs?(\/|$)/.test(path)) return '/blogs';
     return path.replace(/\/$/, '') || '/';
 }
@@ -149,9 +150,6 @@ export default function Navbar({ initialPath }: { initialPath: string }) {
                         aria-label="Contact"
                     >
                         <span className="contact-label">Contact</span>
-                        <span className="contact-arrow">
-                            <ControlIcon name="external" />
-                        </span>
                         <span className="contact-mail">
                             <ControlIcon name="mail" />
                         </span>

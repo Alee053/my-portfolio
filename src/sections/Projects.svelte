@@ -1,9 +1,9 @@
 <script lang="ts">
-    import type { CollectionEntry } from 'astro:content';
+    import type { Project } from '../lib/content';
     import Icon from '../components/subcomponents/Icon.svelte';
     import ProjectRow from '../components/subcomponents/ProjectRow.svelte';
 
-    export let projects: (CollectionEntry<'projects'>['data'] & { id: string })[] = [];
+    export let projects: Project[] = [];
 </script>
 
 <section id="projects-section" aria-labelledby="projects-title">
@@ -15,7 +15,7 @@
     </div>
     <div class="project-grid">
         {#each projects as project}
-            <ProjectRow {project} cover={project.id} />
+            <ProjectRow {project} featured />
         {/each}
     </div>
 </section>

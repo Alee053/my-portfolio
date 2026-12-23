@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/BaseLayout.astro';
+import ProjectArt from '../../components/subcomponents/ProjectArt.svelte';
+import Icon from '../../components/subcomponents/Icon.svelte';
+import { demos, hasDemo } from '../../lib/demos';
+import { projectLinks } from '../../lib/content';
+
+export async function getStaticPaths() {
+    const projects = await getCollection('projects');
+    return projects.flatMap(({ id, data }) =>
+        hasDemo(id) ? [{
+            params: { id },
+            props: { project: { ...data, id } },
+        }] : []
+    );
+}
+
+const { project } = Astro.props;
+const demo = demos[project.id];
+const links = projectLinks(project);
+---
+
+<Layout title={project.name} description={demo.summary}>
+    <nav class="article-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/projects#work-${project.id}`}>Projects</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" translate="no">{project.name}</span>
+    </nav>
+    <article class="showcase">
+        <header>
+            <p class="context">
+                {project.year}
+                <span aria-hidden="true">·</span>
+                {project.company ?? project.category}
+            </p>
+            <h1 translate="no">{project.name}</h1>
+            {'result' in demo && <p class="result">{demo.result}</p>}
+        </header>
+        <figure>
+            <ProjectArt {project} detail />
+            <figcaption>
+                <strong>{demo.label}</strong>
+                {demo.description}
+            </figcaption>
+        </figure>
+        <div class="details">
+            <p>{demo.summary}</p>
+            <div class="actions">
+                {links.map(({ label, url }) => {
+                    const external = url.startsWith('https://');
+                    return (
+                        <a href={url}
+                            target={external ? '_blank' : undefined}
+                            rel={external ? 'noopener noreferrer' : undefined}>
+                            {label}
+                            <Icon name={external ? 'external' : 'arrow'} size={16} />
+                        </a>
+                    );
+                })}
+            </div>
+            <ul aria-label="Technologies">
+                {project.tags.map((tag) => <li>{tag}</li>)}
+            </ul>
+        </div>
+    </article>
+</Layout>
+
+<style>
+    .showcase {
+        display: grid;
+        grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+        grid-template-rows: auto 1fr;
+        gap: 1.5rem clamp(2rem, 5vw, 5.25rem);
+        padding-block: clamp(2rem, 4vw, 4rem) 1rem;
+    }
+    .context, ul, .actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.625rem;
+    }
+    .context, ul, figcaption { color: var(--ink-muted); }
+    .context { font-size: 0.9375rem; }
+    h1 {
+        margin-top: 1rem;
+        font: 640 clamp(2.5rem, 4.75vw, 4.625rem)/1.05 var(--font-display);
+        letter-spacing: -0.055em;
+        overflow-wrap: anywhere;
+    }
+    .result {
+        margin-top: 1.625rem;
+        font-size: clamp(1.375rem, 2.1vw, 1.875rem);
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+        font-weight: 520;
+    }
+    figure {
+        grid-area: 1 / 2 / 3;
+        align-self: start;
+        padding: 0.75rem;
+        border-radius: 2rem;
+        background: var(--glass-shade);
+        border: 1px solid var(--ink-line);
+        box-shadow: var(--glass-edge), 0 1rem 5rem #0003;
+    }
+    figcaption {
+        margin: 1rem;
+        font-size: 0.9375rem;
+    }
+    strong {
+        display: block;
+        margin-bottom: 0.375rem;
+        color: var(--ink-text);
+        font-size: 1.125rem;
+        font-weight: 540;
+        letter-spacing: -0.025em;
+    }
+    .details p {
+        max-width: 48ch;
+        color: #d4d4d4;
+        font-size: clamp(1rem, 1.35vw, 1.1875rem);
+    }
+    .actions { margin: 1.875rem 0; }
+    .actions a {
+        display: inline-flex;
+        gap: 0.625rem;
+        align-items: center;
+        min-height: 2.875rem;
+        padding: 0.5rem 1.125rem;
+        border-radius: 99px;
+        font-size: 0.9375rem;
+        font-weight: 510;
+        border: 1px solid #ffffff40;
+        background: var(--glass-shade);
+        box-shadow: var(--glass-edge);
+    }
+    .actions a:first-child {
+        color: #111;
+        background: linear-gradient(#fff, #ddd);
+    }
+    .actions a:hover { border-color: #fff; text-decoration: underline; text-underline-offset: 0.25em; }
+    ul { font-size: 0.8125rem; gap: 0.5rem; }
+    li { padding: 0.25rem 0.75rem; border-radius: 2rem; background: #ffffff12; }
+    @media (max-width: 56rem) {
+        .showcase { grid-template-columns: 1fr; padding-block: 0.75rem; }
+        h1 { font-size: clamp(2.375rem, 9.5vw, 4.5rem); }
+        figure { grid-area: auto; padding: 0.5rem; border-radius: 1.75rem; }
+        .result { margin-top: 1rem; }
+        figcaption { margin: 0.75rem; font-size: 0.875rem; }
+    }
+</style>
