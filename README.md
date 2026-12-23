@@ -16,6 +16,8 @@ The page displays a color WebP in grayscale. Moving a pointer over the sky or ta
 
 The background and lens pause when offscreen, in a hidden tab, or behind a dialog. Both start paused for visitors who prefer reduced motion. The playback control persists across page transitions.
 
+The [desktop capture](docs/design/nebula-desktop.png) shows the wake behind the pointer. The [mobile capture](docs/design/nebula-mobile.png) shows the brief reveal after a tap.
+
 ## Stack
 
 | Tool | Use |
