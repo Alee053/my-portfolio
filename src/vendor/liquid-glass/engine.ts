@@ -410,6 +410,12 @@ export const GLOW = {
   /** How much of the light spills past an open surface's edge (0 = none). */
   halo: 0.35,
 }
+
+// Portfolio controls are separate pills. Specialize the shared shader so the GPU
+// can omit multi-shape joins, large frosted panels and custom bezel optics.
+// Set to false when adding a surface that needs those registry features.
+const BUTTON_OPTICS_ONLY = true
+
 /**
  * What the rim mirrors of the page around the glass. Each point of the rim looks outwards and
  * takes the colour of what it faces, where that differs from the surface the glass sits on: an
@@ -465,7 +471,9 @@ export const MIRROR = {
    * thousand texels: the glass itself reads no more than before. A picture that shows what the
    * last one showed starts nothing.
    */
-  fade: 600,
+  // Reflect the current sky directly. Cross-fading successive rim snapshots
+  // requires a synchronous pixel read and a second shader on the first paint.
+  fade: BUTTON_OPTICS_ONLY ? 0 : 600,
 }
 
 /**
@@ -599,10 +607,6 @@ export const PULL = {
  * https://github.com/iyinchao/liquid-glass-studio). `on: false` turns it off everywhere. Read on
  * every frame: do not tune them casually.
  */
-// Portfolio controls are separate pills. Specialize the shared shader so the GPU
-// can omit multi-shape joins, large frosted panels and custom bezel optics.
-// Set to false when adding a surface that needs those registry features.
-const BUTTON_OPTICS_ONLY = true
 export const COHESION = {
   on: !BUTTON_OPTICS_ONLY,
   /**
