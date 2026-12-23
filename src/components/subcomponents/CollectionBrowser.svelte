@@ -11,6 +11,7 @@
     export let group = 'All';
 
     let search: HTMLInputElement;
+    let filterButton: HTMLButtonElement;
     let showTags = false;
     $: isProject = kind === 'project';
     $: tags = [...new Set(items.flatMap((item) => item.tags))]
@@ -32,7 +33,8 @@
     function clearFilters() {
         group = 'All';
         activeTags = [];
-        clearSearch();
+        searchQuery = '';
+        (filterButton ?? search).focus();
     }
 </script>
 
@@ -80,6 +82,7 @@
     </label>
     {#if tags.length}
         <button
+            bind:this={filterButton}
             type="button"
             class="browser-field filter-control"
             aria-expanded={showTags}
@@ -116,7 +119,7 @@
                         aria-label={`Remove ${tag} filter`}
                         onclick={() => {
                             toggleTag(tag);
-                            search.focus({ preventScroll: true });
+                            filterButton.focus({ preventScroll: true });
                         }}
                     >
                         {tag} <Icon name="close" size={14} />

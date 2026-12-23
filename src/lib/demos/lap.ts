@@ -5,10 +5,13 @@ import type { DrawDemo } from './index';
 // Interpolate by simulated time, including the shorter final interval.
 export const lap: DrawDemo = (ctx, progress) => {
     const time = progress * samples[samples.length - 1][0];
-    const index = Math.max(1, samples.findIndex(([t]) => t >= time));
+    const index = Math.max(
+        1,
+        samples.findIndex(([t]) => t >= time)
+    );
     const a = samples[index - 1];
     const b = samples[index];
-    const ratio = (time - a[0]) / (b[0] - a[0]);
+    const ratio = Math.max(0, (time - a[0]) / (b[0] - a[0]));
     const at = (i: number) => a[i] + (b[i] - a[i]) * ratio;
     const x = (v: number) => 155 + v * 0.91;
     const y = (v: number) => 126 - v * 0.91;
@@ -43,11 +46,13 @@ export const lap: DrawDemo = (ctx, progress) => {
     ctx.font = '500 20px Onest, sans-serif';
     ctx.fillText('Track 100', 411, 80);
     ctx.fillStyle = '#fff';
-    ctx.font = '600 60px Onest, sans-serif';
-    ctx.fillText(String(speed), 408, 153);
+    ctx.font = '600 54px Onest, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(String(speed), 510, 153);
+    ctx.textAlign = 'left';
     ctx.fillStyle = '#b1bccd';
     ctx.font = '500 19px Onest, sans-serif';
-    ctx.fillText('km/h', 508, 151);
+    ctx.fillText('km/h', 519, 151);
     ctx.font = '500 22px monospace';
     ctx.fillText(time.toFixed(2) + ' s', 411, 202);
     const graph = (active: boolean) => {

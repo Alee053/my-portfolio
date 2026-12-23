@@ -18,9 +18,12 @@ function refreshClocks() {
     for (const clock of clocks) {
         clock.dateTime = text;
         clock.textContent = text;
-        clock.parentElement?.setAttribute('data-period', hour >= 6 && hour < 18 ? 'day' : 'night');
+        clock.parentElement?.setAttribute(
+            'data-period',
+            hour >= 6 && hour < 18 ? 'day' : 'night'
+        );
     }
-    timer = window.setTimeout(refreshClocks, 60_000 - now.getTime() % 60_000);
+    timer = window.setTimeout(refreshClocks, 60_000 - (now.getTime() % 60_000));
 }
 
 refreshClocks();

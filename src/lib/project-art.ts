@@ -14,8 +14,11 @@ function connect(host: HTMLElement) {
     const { signal } = controller;
     const duration = card ? 4600 : id === 'f1-ai' ? 14093 : 8100;
     const nav = document.querySelector<HTMLElement>('.navigation');
-    const canPlay = () => !motion.matches && nav?.dataset.motion === 'on' &&
-        !document.hidden && !document.querySelector('dialog[open]');
+    const canPlay = () =>
+        !motion.matches &&
+        nav?.dataset.motion === 'on' &&
+        !document.hidden &&
+        !document.querySelector('dialog[open]');
     let context: CanvasRenderingContext2D | null = null;
     let render: DrawDemo | undefined;
     let progress = 0;
@@ -31,7 +34,14 @@ function connect(host: HTMLElement) {
         const { width, height } = canvas;
         const scale = Math.min(width / 600, height / 340);
         context.resetTransform();
-        const sky = context.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, width * 0.62);
+        const sky = context.createRadialGradient(
+            width / 2,
+            height / 2,
+            0,
+            width / 2,
+            height / 2,
+            width * 0.62
+        );
         sky.addColorStop(0, '#213148');
         sky.addColorStop(1, '#070b12');
         context.fillStyle = sky;
@@ -60,7 +70,10 @@ function connect(host: HTMLElement) {
         cancelAnimationFrame(frame);
         frame = 0;
         host.removeAttribute('data-playing');
-        toggle?.setAttribute('aria-label', progress === 1 ? 'Replay preview' : 'Play preview');
+        toggle?.setAttribute(
+            'aria-label',
+            progress === 1 ? 'Replay preview' : 'Play preview'
+        );
     }
     function reset() {
         pause();
@@ -103,8 +116,7 @@ function connect(host: HTMLElement) {
             }
         }
         if (!context || (card && (!hovering() || !canPlay()))) return;
-        if (playback) playback.hidden = false;
-        if (canPlay() && !interacted) play();
+        if (canPlay() && !interacted && (card || progress < 1)) play();
         paint();
         host.setAttribute('data-show', '');
     };
@@ -115,7 +127,10 @@ function connect(host: HTMLElement) {
     });
     visibility.observe(host);
     const syncMotion = () => {
-        if (!canPlay()) reset();
+        if (!canPlay()) return reset();
+        // A deep link can finish loading the replay before the navbar has
+        // restored the motion preference. Never undo a manual pause or seek.
+        if (playback && render && context && !interacted && progress < 1) play();
     };
     const changes = new MutationObserver(syncMotion);
     if (nav) changes.observe(nav, { attributes: true, attributeFilter: ['data-motion'] });
@@ -134,24 +149,36 @@ function connect(host: HTMLElement) {
         const leave = () => {
             if (!hovering()) reset();
         };
-        card.addEventListener('pointerenter', (event) => {
-            if (event.pointerType !== 'touch') start();
-        }, { signal });
+        card.addEventListener(
+            'pointerenter',
+            (event) => {
+                if (event.pointerType !== 'touch') start();
+            },
+            { signal }
+        );
         card.addEventListener('pointerleave', leave, { signal });
         card.addEventListener('focusin', start, { signal });
         card.addEventListener('focusout', () => queueMicrotask(leave), { signal });
     }
-    toggle?.addEventListener('click', () => {
-        interacted = true;
-        if (frame) pause();
-        else play();
-    }, { signal });
-    range?.addEventListener('input', () => {
-        interacted = true;
-        progress = Number(range.value) / 1000;
-        pause();
-        paint();
-    }, { signal });
+    toggle?.addEventListener(
+        'click',
+        () => {
+            interacted = true;
+            if (frame) pause();
+            else play();
+        },
+        { signal }
+    );
+    range?.addEventListener(
+        'input',
+        () => {
+            interacted = true;
+            progress = Number(range.value) / 1000;
+            pause();
+            paint();
+        },
+        { signal }
+    );
     return () => {
         controller.abort();
         reset();

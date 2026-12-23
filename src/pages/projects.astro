@@ -4,6 +4,7 @@ import CollectionHeader from '../components/CollectionHeader.astro';
 import ProjectsBrowser from '../components/ProjectsBrowser.svelte';
 import { getCollection } from 'astro:content';
 import { SITE } from '../lib/site';
+import { projectHref } from '../lib/content';
 
 const projectsData = (await getCollection('projects'))
     .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))
@@ -31,14 +32,15 @@ const structuredData = [
         name: 'Projects by Alejandro Castro',
         numberOfItems: projectsData.length,
         itemListOrder: 'https://schema.org/ItemListOrderAscending',
-        itemListElement: projectsData.map((project, index) => ({
-            '@type': 'ListItem',
-            position: index + 1,
-            name: project.name,
-            ...(project.demo_url || project.repo_url
-                ? { url: project.demo_url || project.repo_url }
-                : {}),
-        })),
+        itemListElement: projectsData.map((project, index) => {
+            const href = projectHref(project);
+            return {
+                '@type': 'ListItem',
+                position: index + 1,
+                name: project.name,
+                url: href ? new URL(href, SITE.url).toString() : undefined,
+            };
+        }),
     },
     {
         '@type': 'BreadcrumbList',

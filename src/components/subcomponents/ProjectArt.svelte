@@ -32,7 +32,7 @@
             {/if}
         </div>
         {#if detail && demo}
-            <div class="playback" hidden>
+            <div class="playback">
                 <button type="button" aria-label="Play preview">
                     <span class="play"><Icon name="play" size={16} /></span>
                     <span class="pause"><Icon name="pause" size={16} /></span>
@@ -110,11 +110,16 @@
         border: 1px solid var(--ink-line);
         border-radius: 1.25rem;
     }
-    .playback:not([hidden]) {
+    .playback {
         display: flex;
+        visibility: hidden;
         align-items: center;
         gap: 1rem;
         padding: 0.875rem 0.25rem 0.125rem;
+    }
+    project-art:global([data-show]) .playback { visibility: visible; }
+    @media (scripting: none) {
+        .playback { display: none; }
     }
     .playback button {
         display: grid;

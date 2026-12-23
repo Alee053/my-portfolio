@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { projectLinks, type Project } from '../../lib/content';
+    import { projectHref, projectLinks, type Project } from '../../lib/content';
     import { demos, hasDemo } from '../../lib/demos';
     import Icon from './Icon.svelte';
     import ProjectArt from './ProjectArt.svelte';
@@ -7,11 +7,9 @@
     export let project: Project;
     export let featured = false;
     $: demo = hasDemo(project.id) ? demos[project.id] : null;
-    $: primaryUrl = demo
-        ? `/projects/${project.id}`
-        : project.demo_url || project.repo_url || (project.blog_slug ? `/blog/${project.blog_slug}` : '');
+    $: primaryUrl = projectHref(project);
     $: links = projectLinks(project).filter((link) => link.url !== primaryUrl);
-    $: external = primaryUrl.startsWith('https://');
+    $: external = primaryUrl?.startsWith('https://');
 </script>
 
 <article class="sky-card" class:featured class:illustrated={project.image} id={`work-${project.id}`}>
@@ -259,6 +257,10 @@
         }
         .illustrated,
         .featured.illustrated {
+            /* On narrow screens the title moves above the artwork. */
+            --sky-shade: linear-gradient(
+                #05050899 4.75rem, #05050852 8rem, #050508b8 13rem, #050508c0
+            );
             display: flex;
             flex-direction: column;
             align-items: stretch;

@@ -20,7 +20,8 @@ export function trackReading() {
         progress.style.transform = `scaleX(${fraction})`;
 
         const next = positions.findIndex((top) => top > scrollY + offset);
-        const index = next < 0 || fraction === 1 ? headings.length - 1 : Math.max(0, next - 1);
+        const index =
+            next < 0 || fraction === 1 ? headings.length - 1 : Math.max(0, next - 1);
         const id = headings[index]?.id;
         if (!id || current === id) return;
         current = id;
@@ -30,8 +31,13 @@ export function trackReading() {
                 continue;
             }
             link.setAttribute('aria-current', 'location');
-            if (sidebar?.contains(link) && sidebar.clientHeight && !sidebar.matches(':focus-within')) {
-                const y = link.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+            if (
+                sidebar?.contains(link) &&
+                sidebar.clientHeight &&
+                !sidebar.matches(':focus-within')
+            ) {
+                const y =
+                    link.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
                 if (y < 0 || y + link.offsetHeight > sidebar.clientHeight) {
                     sidebar.scrollTop += y - sidebar.clientHeight / 2;
                 }

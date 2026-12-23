@@ -52,6 +52,11 @@ export const tiles: DrawDemo = (ctx, progress) => {
     ctx.font = '600 40px Onest, sans-serif';
     ctx.fillText(label.charAt(0).toUpperCase() + label.slice(1), 468, 159);
     ctx.font = '44px sans-serif';
-    ctx.fillText(({ up: '↑', down: '↓', left: '←', right: '→' } as Record<string, string>)[label] ?? '✓', 468, 221);
+    ctx.fillText(
+        ({ up: '↑', down: '↓', left: '←', right: '→' } as Record<string, string>)[label] ??
+            '✓',
+        468,
+        221
+    );
     return turn.direction ? `Move ${turn.move}, ${turn.direction}` : 'Reached 2048';
 };

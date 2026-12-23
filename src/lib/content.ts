@@ -1,11 +1,22 @@
 import type { CollectionEntry } from 'astro:content';
+import { hasDemo } from './demos';
 
 export type Project = CollectionEntry<'projects'>['data'] & { id: string };
+
+export function projectHref(project: Project) {
+    if (hasDemo(project.id)) return `/projects/${project.id}`;
+    return (
+        project.demo_url ||
+        project.repo_url ||
+        (project.blog_slug ? `/blog/${project.blog_slug}` : undefined)
+    );
+}
 
 export function projectLinks(project: Project) {
     const links = [];
     if (project.demo_url) links.push({ label: 'Visit site', url: project.demo_url });
-    if (project.blog_slug) links.push({ label: 'Read article', url: `/blog/${project.blog_slug}` });
+    if (project.blog_slug)
+        links.push({ label: 'Read article', url: `/blog/${project.blog_slug}` });
     if (project.repo_url) links.push({ label: 'Source code', url: project.repo_url });
     return [...links, ...project.links];
 }

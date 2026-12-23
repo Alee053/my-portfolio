@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../lib/site';
+import { projectHref, projectLinks } from '../lib/content';
 
 export const prerender = true;
 
@@ -35,9 +36,14 @@ export const GET: APIRoute = async () => {
         '',
         '## Projects',
         ...sortedProjects.map((project) => {
-            const projectUrl = project.data.demo_url || project.data.repo_url || projectsUrl;
+            const item = { id: project.id, ...project.data };
+            const href = projectHref(item);
+            const projectUrl = href ? new URL(href, SITE.url).toString() : projectsUrl;
             const details = `${project.data.year} project. ${cleanText(project.data.subtitle)} Tags: ${project.data.tags.join(', ')}.`;
-            const links = project.data.links.map((link) => `[${escapeLinkLabel(link.label)}](${link.url})`).join(', ');
+            const links = projectLinks(item)
+                .filter((link) => link.url !== href)
+                .map(({ label, url }) => `[${escapeLinkLabel(label)}](${new URL(url, SITE.url)})`)
+                .join(', ');
             return `- [${escapeLinkLabel(project.data.name)}](${projectUrl}): ${cleanText(details)}${links ? ` Links: ${links}.` : ''}`;
         }),
         '',

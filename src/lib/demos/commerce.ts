@@ -10,9 +10,16 @@ async function loadImage(name: string) {
 export async function commerce(): Promise<DrawDemo> {
     const [store, register] = await Promise.all([loadImage('store'), loadImage('register')]);
     return (ctx, progress) => {
-        const mix = (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, (progress - 0.26) / 0.48)))) / 2;
-        function panel(image: HTMLImageElement, center: number, height: number, angle: number, alpha: number) {
-            const width = image.naturalWidth / image.naturalHeight * height;
+        const mix =
+            (1 - Math.cos(Math.PI * Math.min(1, Math.max(0, (progress - 0.26) / 0.48)))) / 2;
+        function panel(
+            image: HTMLImageElement,
+            center: number,
+            height: number,
+            angle: number,
+            alpha: number
+        ) {
+            const width = (image.naturalWidth / image.naturalHeight) * height;
             ctx.save();
             ctx.translate(center, 157);
             ctx.rotate(angle);
@@ -32,8 +39,16 @@ export async function commerce(): Promise<DrawDemo> {
             ctx.stroke();
             ctx.restore();
         }
-        const drawStore = () => panel(store, 226 - mix * 129, 270 - mix * 75, -0.05 - mix * 0.1, 1 - mix * 0.4);
-        const drawRegister = () => panel(register, 397 - mix * 63, 173 + mix * 100, 0.08 * (1 - mix), 0.6 + mix * 0.4);
+        const drawStore = () =>
+            panel(store, 226 - mix * 129, 270 - mix * 75, -0.05 - mix * 0.1, 1 - mix * 0.4);
+        const drawRegister = () =>
+            panel(
+                register,
+                397 - mix * 63,
+                173 + mix * 100,
+                0.08 * (1 - mix),
+                0.6 + mix * 0.4
+            );
         if (mix < 0.5) drawRegister();
         drawStore();
         if (mix >= 0.5) drawRegister();
