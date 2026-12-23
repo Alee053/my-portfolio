@@ -1,6 +1,6 @@
 # Personal portfolio
 
-Source for [alecastro.dev](https://www.alecastro.dev), Alejandro Castro's portfolio. Includes his work as CTO at Webby, the Webby Commerce product, personal projects, and technical writing.
+Source for [alecastro.dev](https://www.alecastro.dev), Alejandro Castro's portfolio. Includes his work as co-founder and CTO at [Webby](https://github.com/webby-software), the Webby Commerce product, personal projects, and technical writing.
 
 ## Design
 
@@ -16,7 +16,9 @@ The page displays a color WebP in grayscale. Moving a pointer over the sky or ta
 
 The background and lens pause when offscreen, in a hidden tab, or behind a dialog. Both start paused for visitors who prefer reduced motion. The playback control persists across page transitions.
 
-The [desktop capture](docs/design/nebula-desktop.png) shows the wake behind the pointer. The [mobile capture](docs/design/nebula-mobile.png) shows the brief reveal after a tap.
+Project and writing cards use different crops of the same photograph. Hovering a card or focusing its links with the keyboard reveals the nebula and the artwork in color. A tap gives a brief glimpse and links still open on the first tap. The cards skip zoom and lift when reduced motion is enabled.
+
+The [desktop capture](docs/design/nebula-desktop.png) shows the wake behind the pointer. The [mobile capture](docs/design/nebula-mobile.png) shows the brief reveal after a tap. The [Top work capture](docs/design/nebula-work.png) shows the Webby Commerce card on hover.
 
 ## Stack
 
@@ -50,7 +52,7 @@ Top work shows the first three projects sorted by `order`. The optional `summary
 
 Edit content at `/admin`. Publishing through Decap commits the content to GitHub and triggers the existing Vercel build. Keep private source repositories out of public project links.
 
-The Webby Commerce and JM Repuestos screenshots were captured from their public homepages on November 9, 2026. The WebP screenshots and SVG illustrations in `public/images/projects/` keep previews independent of an external screenshot service.
+The [Webby Commerce](https://www.webby-app.com) screenshot was captured on December 23, 2026, and the JM Repuestos screenshot on November 9, 2026. Both show the public homepages. The F1 AI preview is a lossless WebP of the [simulator on validation track 100](https://github.com/Alee053/f1-ai/blob/main/experimentos/ritmo_ppo/vuelta-100.png). The [experiment report](https://github.com/Alee053/f1-ai/tree/main/experimentos/ritmo_ppo) compares lap times across 50 pairs of clean laps and finish counts across all 75 attempts per driver. The WebP screenshots and SVG illustrations live in `public/images/projects/`.
 
 `public/og-default.svg` is the source for the social preview. Regenerate the PNG after editing the artwork or changing the nebula image.
 
