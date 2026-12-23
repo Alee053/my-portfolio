@@ -5,6 +5,8 @@ import Cosmos from '../components/Cosmos.astro';
 import ContactModal from '../components/ContactModal.svelte';
 import AboutModal from '../components/AboutModal.svelte';
 import Icon from '../components/subcomponents/Icon.svelte';
+import LocalTime from '../components/LocalTime.svelte';
+import Invitation from '../components/Invitation.astro';
 import SEO from '../components/SEO.astro';
 import { SITE } from '../lib/site';
 import { ClientRouter } from 'astro:transitions';
@@ -19,6 +21,7 @@ interface Props {
     keywords?: string[];
     robots?: string;
     structuredData?: Record<string, unknown>[];
+    showInvitation?: boolean;
 }
 
 const {
@@ -31,6 +34,7 @@ const {
     keywords,
     robots,
     structuredData,
+    showInvitation = true,
 } = Astro.props;
 
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.defaultTitle;
@@ -86,6 +90,7 @@ const fullTitle = title ? `${title} | ${SITE.name}` : SITE.defaultTitle;
         <ClientRouter />
         <script>
             import '../lib/project-art';
+            import '../lib/clock';
             // Rapid history navigation can cancel an earlier transition before
             // its animation starts. Keep unexpected transition failures visible.
             document.addEventListener(
@@ -120,13 +125,17 @@ const fullTitle = title ? `${title} | ${SITE.name}` : SITE.defaultTitle;
         <main id="main" class="site-main" tabindex="-1">
             <slot />
         </main>
-        <footer class="site-footer">
-            <span>© {new Date().getFullYear()} {SITE.name}</span>
-            <span class="location">
-                <Icon name="pin" size={16} /> Cochabamba, Bolivia
-            </span>
-            <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-            <a href="#top">Back to top <Icon name="up" size={15} /></a>
+        <footer>
+            {showInvitation && <Invitation />}
+            <div class="site-footer">
+                <span>© {new Date().getFullYear()} {SITE.name}</span>
+                <span class="location">
+                    <Icon name="pin" size={16} /> Cochabamba, Bolivia
+                    <LocalTime />
+                </span>
+                <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+                <a href="#top">Back to top <Icon name="up" size={15} /></a>
+            </div>
         </footer>
         <AboutModal client:load transition:persist="about-modal" />
         <ContactModal client:load transition:persist="contact-modal" />

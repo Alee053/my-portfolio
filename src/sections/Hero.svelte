@@ -1,11 +1,13 @@
 <script lang="ts">
     import Icon from '../components/subcomponents/Icon.svelte';
+    import LocalTime from '../components/LocalTime.svelte';
     import { SITE } from '../lib/site';
 </script>
 
 <section id="hero-section" class="hero" aria-labelledby="hero-title">
     <p class="location">
         <Icon name="globe" size={16} /> Cochabamba, Bolivia
+        <LocalTime />
     </p>
     <h1 id="hero-title" translate="no">Alejandro Castro</h1>
     <p class="role">

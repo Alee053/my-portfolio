@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { GlassButton } from '../vendor/liquid-glass/glass-button';
 import { GlassLayer } from '../vendor/liquid-glass/glass-layer';
 import { ControlIcon } from './ControlIcon';
+import { dialogTrigger } from '../lib/dialog';
 import '../styles/navigation.css';
 
 const links = [
@@ -16,19 +17,6 @@ function currentPage(path: string) {
     if (path.startsWith('/projects/')) return '/projects';
     if (/^\/blogs?(\/|$)/.test(path)) return '/blogs';
     return path.replace(/\/$/, '') || '/';
-}
-
-function dialogTrigger(id: string) {
-    return {
-        command: 'show-modal',
-        commandfor: id,
-        'aria-haspopup': 'dialog' as const,
-        onClick() {
-            if ('commandForElement' in HTMLButtonElement.prototype) return;
-            const panel = document.getElementById(id);
-            if (panel instanceof HTMLDialogElement) panel.showModal();
-        },
-    };
 }
 
 export default function Navbar({ initialPath }: { initialPath: string }) {

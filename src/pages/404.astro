@@ -2,7 +2,12 @@
 import Layout from '../layouts/BaseLayout.astro';
 ---
 
-<Layout title="404" description="Page not found." robots="noindex, nofollow">
+<Layout
+    title="404"
+    description="Page not found."
+    robots="noindex, nofollow"
+    showInvitation={false}
+>
     <section class="not-found" aria-labelledby="not-found-title">
         <h1 id="not-found-title">404</h1>
         <h2>That page isn’t here.</h2>
