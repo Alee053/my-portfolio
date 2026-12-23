@@ -12,7 +12,7 @@ The four files from the [button registry entry](https://liquidglass.onemorethink
 
 `Cosmos.astro` layers two star fields over the [Tarantula Nebula](https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/) captured with Webb's NIRCam. Image credit goes to NASA, ESA, CSA, STScI, and the Webb ERO Production Team.
 
-The page displays a color WebP in grayscale. Moving a pointer over the sky or tapping the hero reveals the photograph's colors through a liquid lens. The WebGL2 shader in `src/lib/nebula-lens.frag` reuses the same decoded image. Its canvas covers only the moving area. Browsers without WebGL2 can use a radial CSS mask.
+The page displays a color WebP in grayscale. The liquid lens grows as the pointer travels and contracts to a small drop of color when it stops. Moving the pointer out of the window fades the drop away. A tap on the hero briefly opens the full lens. The WebGL2 shader in `src/lib/nebula-lens.frag` reuses the decoded image and scales the lens inside a fixed drawing buffer. Browsers without WebGL2 can use a radial CSS mask.
 
 The background and lens pause when offscreen, in a hidden tab, or behind a dialog. Both start paused for visitors who prefer reduced motion. The playback control persists across page transitions.
 

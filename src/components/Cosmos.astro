@@ -13,6 +13,7 @@
             fetchpriority="high"
         />
     </picture>
+    <div class="soft-reveal" data-glass-skip></div>
     <div class="stars"></div>
     <div class="near-stars"></div>
     <!-- Glass controls sample the sky without reading back the moving WebGL canvas. -->
@@ -92,16 +93,20 @@
         inset: 0 auto auto 0;
         z-index: 1;
     }
-    @supports (backdrop-filter: grayscale(1)) and (mask-image: radial-gradient(black, transparent)) {
-        #cosmos[data-soft-reveal] .nebula {
-            filter: saturate(1.4);
+    /* Mask only the color layer. A backdrop filter can expose the whole sky in WebKit. */
+    @supports (mask-image: radial-gradient(black, transparent)) {
+        #cosmos[data-soft-reveal] .soft-reveal {
+            position: absolute;
+            inset: 0;
+            mask-image: radial-gradient(circle var(--spread) at var(--spot), black 66%, transparent);
         }
-        #cosmos[data-soft-reveal] picture::after {
+        #cosmos[data-soft-reveal] .soft-reveal::before {
             content: '';
             position: absolute;
             inset: 0;
-            backdrop-filter: var(--monochrome);
-            mask-image: radial-gradient(circle var(--spread) at var(--spot), transparent 66%, black);
+            background: var(--soft-photo) 50% 46% / cover;
+            transform: var(--soft-transform);
+            filter: saturate(1.4);
         }
     }
     .stars,

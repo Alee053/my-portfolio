@@ -28,12 +28,13 @@ float surface(vec2 p) {
 }
 
 void main() {
-    // One unit is the resting radius. Coordinates grow downwards, like CSS.
+    // One unit is the current radius. Coordinates grow downwards, like CSS.
     float d = surface(point) + 0.56 * (1.0 - openness);
-    vec2 normal = normalize(vec2(dFdx(d), -dFdy(d)) + 0.000001);
+    vec2 gradient = vec2(dFdx(d), -dFdy(d));
     if (d > 0.16) discard;
 
     // Refract the photograph most strongly at the curved edge of the lens.
+    vec2 normal = normalize(gradient + 0.000001);
     float bevel = exp(-70.0 * (d + 0.065) * (d + 0.065));
     vec2 refracted = point * 0.98 - normal * bevel * 0.05;
     vec3 rgb = texture(photo, center + basis * refracted).rgb;
@@ -43,7 +44,9 @@ void main() {
 
     float light = dot(normal, vec2(-0.6, -0.8));
     float glint = pow(max(light, 0.0), 6.0) + 0.6 * pow(max(-light, 0.0), 12.0);
-    float rim = 1.0 - smoothstep(0.001, 0.010, abs(d + 0.018));
+    // Keep the glint smooth even when the resting drop is just a few pixels wide.
+    float rimWidth = max(0.010, 1.25 * length(gradient));
+    float rim = 1.0 - smoothstep(0.001, rimWidth, abs(d + 0.018));
     rgb += (0.064 * bevel + 0.72 * rim) * (0.12 + glint);
 
     // Match the vignette behind the type, preserving brighter detail at the edges.

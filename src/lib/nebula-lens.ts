@@ -1,12 +1,13 @@
 import fragment from './nebula-lens.frag?raw';
 
 const vertex = `#version 300 es
+uniform float zoom;
 out vec2 point;
 void main() {
-    // A single triangle covers the canvas without a vertex buffer.
+    // Scale the triangle inside a fixed canvas so the drawing buffer stays allocated.
     vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2) * 2.0 - 1.0;
     point = p * vec2(2.0, -2.0);
-    gl_Position = vec4(p, 0.0, 1.0);
+    gl_Position = vec4(p * zoom, 0.0, 1.0);
 }`;
 
 function createLens(canvas: HTMLCanvasElement, image: HTMLImageElement) {
@@ -36,6 +37,7 @@ function createLens(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const location = (name: string) => gl.getUniformLocation(program, name);
+    const zoom = location('zoom');
     const center = location('center');
     const basis = location('basis');
     const viewport = location('viewport');
@@ -49,6 +51,7 @@ function createLens(canvas: HTMLCanvasElement, image: HTMLImageElement) {
         box: DOMRect,
         x: number,
         y: number,
+        maxRadius: number,
         radius: number,
         offsets: Float32Array,
         phase: number,
@@ -70,6 +73,7 @@ function createLens(canvas: HTMLCanvasElement, image: HTMLImageElement) {
             getComputedStyle(image).transform
         ).inverse();
         const local = inverse.transformPoint({ x: x - width / 2, y: y - height / 2 });
+        gl.uniform1f(zoom, radius / maxRadius);
         gl.uniform2f(center, 0.5 + local.x / w, 0.46 + (local.y + 0.04 * height) / h);
         gl.uniform4f(viewport, x / width, y / height, radius / width, radius / height);
         gl.uniformMatrix2fv(basis, false, [
@@ -83,7 +87,7 @@ function createLens(canvas: HTMLCanvasElement, image: HTMLImageElement) {
         gl.uniform1f(openness, amount);
 
         // Only rasterize the region occupied by the lens and its wake.
-        const size = radius * 4;
+        const size = maxRadius * 4;
         const resolution = Math.min(1024, Math.round(size * devicePixelRatio));
         if (canvas.width !== resolution || canvas.height !== resolution) {
             canvas.width = canvas.height = resolution;
@@ -110,16 +114,24 @@ export function attachNebulaLens(host: HTMLElement) {
     // progressively more slowly so a quick turn pulls a curved wake behind it.
     const drops = [44, 7.5, 3.6, 2.1].map((speed) => ({ x: 0, y: 0, speed }));
     const offsets = new Float32Array(6);
+    const idleRadius = 22;
     const motion = getComputedStyle(host);
     const running = () => motion.getPropertyValue('--sky-motion').trim() === 'running';
     let frame = 0;
     let last = 0;
     let amount = 0;
-    let pointer: { x: number; y: number; moved: number; expires: number } | null = null;
+    let expansion = 0;
+    let pointer: {
+        x: number;
+        y: number;
+        moved: number;
+        touch: boolean;
+        travel: number;
+    } | null = null;
 
     const stop = () => {
         cancelAnimationFrame(frame);
-        frame = last = amount = 0;
+        frame = last = amount = expansion = 0;
         pointer = null;
         canvas.hidden = true;
         host.removeAttribute('data-soft-reveal');
@@ -131,22 +143,39 @@ export function attachNebulaLens(host: HTMLElement) {
         // With a parked pointer, only the slow drift and ripples need updating.
         if (pointer && now - pointer.moved > 900 && now - last < 65) return;
         const box = host.getBoundingClientRect();
-        const radius = Math.round(
+        const maxRadius = Math.round(
             Math.min(230, Math.max(104, box.width * 0.16), box.height * 0.28)
         );
-        const dt = Math.max(0, Math.min((now - last) / 1000, 0.05));
+        // Limit travel per frame, but let fades and contraction follow real elapsed time.
+        const elapsed = Math.max(0, (now - last) / 1000);
+        const dt = Math.min(elapsed, 0.05);
         last = now;
         if (
             pointer &&
-            (now > pointer.expires ||
+            ((pointer.touch && now - pointer.moved > 480) ||
                 pointer.y < box.top ||
                 pointer.y > box.bottom ||
                 pointer.x > box.right ||
                 pointer.x < box.left)
         )
             pointer = null;
-        amount += ((pointer ? 1 : 0) - amount) * (1 - Math.exp(-dt * (pointer ? 12 : 7)));
+        amount += ((pointer ? 1 : 0) - amount) * (1 - Math.exp(-elapsed * (pointer ? 12 : 7)));
         if (!pointer && amount < 0.01) return stop();
+
+        // Keep a small, fully colored drop at rest. A tap still opens the whole lens.
+        if (pointer?.touch) {
+            expansion = 1;
+        } else if (pointer && pointer.travel > 0) {
+            // Consume travel once per frame. Cap sudden jumps at 900 CSS pixels per second.
+            const distance = Math.min(pointer.travel, dt * 900);
+            pointer.travel = 0;
+            expansion += (1 - expansion) * (1 - Math.exp(-distance / 48));
+        } else if (pointer && now - pointer.moved > 75) {
+            // Bridge short gaps between pointer events before contracting the wake.
+            expansion *= Math.exp(-elapsed * 8);
+        }
+        const radius = idleRadius + (maxRadius - idleRadius) * expansion;
+
         if (!image.complete) return;
         if (!image.naturalWidth) return stop();
         if (draw === undefined) draw = createLens(canvas, image);
@@ -163,19 +192,23 @@ export function attachNebulaLens(host: HTMLElement) {
             const previous = drops[i - 1];
             const dx = drop.x - previous.x,
                 dy = drop.y - previous.y;
-            const limit = radius * 0.49;
+            const limit = maxRadius * 0.49;
             const distance = Math.hypot(dx, dy);
             if (distance > limit) {
                 drop.x = previous.x + (dx * limit) / distance;
                 drop.y = previous.y + (dy * limit) / distance;
             }
-            offsets[i * 2 - 2] = (drop.x - head.x) / radius;
-            offsets[i * 2 - 1] = (drop.y - head.y) / radius;
+            // Normalize to the full lens so the wake contracts with the leading drop.
+            offsets[i * 2 - 2] = (drop.x - head.x) / maxRadius;
+            offsets[i * 2 - 1] = (drop.y - head.y) / maxRadius;
         }
         if (draw) {
-            draw(box, head.x, head.y, radius, offsets, now / 1000, amount);
+            draw(box, head.x, head.y, maxRadius, radius, offsets, now / 1000, amount);
         } else {
+            const transform = getComputedStyle(image).transform;
             host.toggleAttribute('data-soft-reveal', true);
+            host.style.setProperty('--soft-photo', `url("${image.currentSrc}")`);
+            host.style.setProperty('--soft-transform', transform);
             host.style.setProperty('--spot', `${head.x}px ${head.y}px`);
             host.style.setProperty('--spread', `${radius * amount}px`);
         }
@@ -183,13 +216,16 @@ export function attachNebulaLens(host: HTMLElement) {
 
     function move(event: PointerEvent) {
         if (!event.isPrimary || (!frame && !running())) return;
+        const { clientX: x, clientY: y } = event;
+        const touch = event.pointerType === 'touch';
+        let travel = 0;
+        if (!touch && pointer && !pointer.touch) {
+            const distance = Math.hypot(x - pointer.x, y - pointer.y);
+            if (!distance) return;
+            travel = pointer.travel + distance;
+        }
         const now = performance.now();
-        pointer = {
-            x: event.clientX,
-            y: event.clientY,
-            moved: now,
-            expires: event.pointerType === 'touch' ? now + 480 : Infinity,
-        };
+        pointer = { x, y, moved: now, touch, travel };
         if (frame) return;
         const box = host.getBoundingClientRect();
         for (const drop of drops) {
