@@ -31,7 +31,7 @@ export const GET: APIRoute = async () => {
         `- [Writing](${blogsUrl}): Technical articles about software engineering, algorithms, applied AI, and learning and search systems.`,
         '',
         `## ${SITE.company}`,
-        `- [${SITE.company}](${SITE.companyUrl}): Alejandro is CTO at ${SITE.company}. His team builds Webby Commerce and custom software for clients such as JM Repuestos Automotores.`,
+        `- Alejandro is co-founder and CTO at [${SITE.company}](${SITE.companyUrl}). His team builds Webby Commerce and custom software for clients such as JM Repuestos Automotores. See [${SITE.company} on GitHub](${SITE.companyGithub}).`,
         '',
         '## Projects',
         ...sortedProjects.map((project) => {

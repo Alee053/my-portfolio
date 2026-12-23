@@ -6,22 +6,27 @@
 
 <BaseModal id="about-modal" title="About me">
     <p>
-        I’m Alejandro Castro, a software engineer and entrepreneur based in Cochabamba,
-        Bolivia. I lead engineering at {SITE.company} and study Systems Engineering at UCB San
-        Pablo.
+        I’m Alejandro Castro, a software engineer based in Cochabamba, Bolivia.
+        I study Systems Engineering at UCB San Pablo.
     </p>
 
     <section>
-        <h3>CTO at {SITE.company}</h3>
+        <h3>Co-founder &amp; CTO at {SITE.company}</h3>
         <p>
             My team and I build Webby Commerce, a platform that helps merchants sell
             online and in stores. We also build custom software for clients like JM
             Repuestos Automotores.
         </p>
-        <a href={SITE.companyUrl} target="_blank" rel="noopener noreferrer">
-            About {SITE.company}
-            <Icon name="external" size={15} />
-        </a>
+        <div class="company-links">
+            <a href={SITE.companyUrl} target="_blank" rel="noopener noreferrer">
+                About {SITE.company}
+                <Icon name="external" size={15} />
+            </a>
+            <a href={SITE.companyGithub} target="_blank" rel="noopener noreferrer">
+                {SITE.company} on GitHub
+                <Icon name="external" size={15} />
+            </a>
+        </div>
     </section>
 
     <section>
@@ -53,7 +58,8 @@
                 target="_blank"
                 rel="noopener noreferrer">Tarantula Nebula</a
             >
-            through Webb’s NIRCam, displayed here in grayscale. Image by NASA, ESA, CSA, STScI,
+            through Webb’s NIRCam. The sky and project cards reveal its colors as you explore.
+            Image by NASA, ESA, CSA, STScI,
             and the Webb ERO Production Team.
         </p>
     </section>
@@ -74,6 +80,11 @@
         font-size: 1.25rem;
         font-weight: 600;
         letter-spacing: -0.035em;
+    }
+    .company-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.25rem;
     }
     a {
         display: inline-flex;
