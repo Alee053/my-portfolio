@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560">
+  <title>Numbered keys from the AI 2048 project</title>
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2=".45" y2="1">
+      <stop stop-color="#c5c5c5"/><stop offset=".46" stop-color="#666"/><stop offset=".9" stop-color="#222"/><stop offset="1" stop-color="#484848"/>
+    </linearGradient>
+    <linearGradient id="face" x1=".1" y1="0" x2=".7" y2="1">
+      <stop stop-color="#505050"/><stop offset=".3" stop-color="#383838"/><stop offset=".8" stop-color="#262626"/><stop offset="1" stop-color="#1d1d1d"/>
+    </linearGradient>
+    <linearGradient id="side">
+      <stop stop-color="#212121"/><stop offset=".14" stop-color="#111"/><stop offset=".84" stop-color="#060606"/><stop offset="1" stop-color="#252525"/>
+    </linearGradient>
+    <linearGradient id="ivory" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff"/><stop offset=".7" stop-color="#efefef"/><stop offset="1" stop-color="#c5c5c5"/>
+    </linearGradient>
+    <radialGradient id="shade">
+      <stop stop-opacity="0" offset=".26"/><stop stop-opacity=".2" offset=".65"/><stop stop-opacity=".74" offset="1"/>
+    </radialGradient>
+    <radialGradient id="light">
+      <stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#eee" stop-opacity="0"/>
+    </radialGradient>
+    <rect id="tile" width="211" height="211" x="-105.5" y="-105.5" rx="42"/>
+    <g id="dark">
+      <use href="#tile" y="27" fill="#050505"/>
+      <use href="#tile" y="21" fill="url(#side)"/>
+      <use href="#tile" fill="url(#face)" stroke="url(#edge)" stroke-width="3"/>
+    </g>
+    <g id="key">
+      <use href="#tile" y="35" fill="#080808"/>
+      <use href="#tile" y="29" fill="#888"/>
+      <use href="#tile" y="20" fill="url(#edge)"/>
+      <use href="#tile" fill="url(#ivory)" stroke="#fff" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="880" height="560" fill="#0d0d0d"/>
+  <g transform="translate(440 278) rotate(-21) skewX(12) scale(1 .83)" font-family="Arial, sans-serif" text-anchor="middle" font-size="72" fill="#b2b2b2" letter-spacing="-4" font-weight="bold">
+    <g transform="translate(-466 -484)"><use href="#dark"/><text y="26">2</text></g>
+    <g transform="translate(-233 -484)"><use href="#dark"/><text y="26">4</text></g>
+    <g transform="translate(0 -484)"><use href="#dark"/></g>
+    <g transform="translate(-466 -242)"><use href="#dark"/></g>
+    <g transform="translate(-233 -242)"><use href="#dark"/><text y="26">32</text></g>
+    <g transform="translate(0 -242)"><use href="#dark"/><text y="26">8</text></g>
+    <g transform="translate(233 -242)"><use href="#dark"/><text y="26">256</text></g>
+    <g transform="translate(466 -242)"><use href="#dark"/></g>
+    <g transform="translate(-466 0)"><use href="#dark"/><text y="26">16</text></g>
+    <g transform="translate(-233 0)"><use href="#dark"/><text y="26">128</text></g>
+    <g transform="translate(233 0)"><use href="#dark"/><text y="26">64</text></g>
+    <g transform="translate(466 0)"><use href="#dark"/><text y="26">4</text></g>
+    <g transform="translate(-466 242)"><use href="#dark"/></g>
+    <g transform="translate(-233 242)"><use href="#dark"/><text y="26">512</text></g>
+    <g transform="translate(0 242)"><use href="#dark"/><text y="26">16</text></g>
+    <g transform="translate(233 242)"><use href="#dark"/><text y="26">4</text></g>
+    <g transform="translate(466 242)"><use href="#dark"/></g>
+    <g transform="translate(0 484)"><use href="#dark"/></g>
+    <g transform="translate(233 484)"><use href="#dark"/></g>
+    <g transform="translate(466 484)"><use href="#dark"/></g>
+    <circle r="219" fill="url(#light)" opacity=".48"/>
+    <g transform="translate(0 -17)">
+      <use href="#key"/>
+      <text y="23" font-size="67" fill="#171717">2048</text>
+    </g>
+  </g>
+  <rect width="880" height="560" fill="url(#shade)"/>
+</svg>

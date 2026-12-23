@@ -1,13 +1,14 @@
-name: Webby
-subtitle: Multi-tenant commerce SaaS with branded storefronts, merchant and platform dashboards, inventory, point of sale, QR payments, and an AI assistant. Built with the Devs Haus team, from backend to production.
+name: Webby Commerce
+subtitle: Branded storefronts and point of sale with merchant dashboards, inventory tracking, QR payments, and an AI assistant.
+summary: Online stores and point of sale with shared inventory, QR payments, and an AI assistant.
 year: 2026
-company: Devs Haus
-category: Commerce SaaS
+company: Webby
+category: Multi-tenant SaaS
 status: In production
 demo_url: https://webby-app.com
 image:
   src: /images/projects/webby.webp
-  alt: Webby website showing its commerce platform and the brands using its online stores.
+  alt: Webby Commerce homepage featuring brands that use its online stores.
 links:
   - label: Merchant admin
     url: https://admin.webby-app.com

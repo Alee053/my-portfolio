@@ -2,6 +2,9 @@ name: Solar System Simulation
 subtitle: 2D p5.js Physics Simulation of the Solar System with accurate orbital
   mechanics and gravitational interactions.
 year: 2024
+image:
+  src: /images/projects/solar-system.svg
+  alt: Planets on elliptical orbits around a glowing sun.
 repo_url: https://github.com/Alee053/SolarSystem-Sim
 tags:
   - JavaScript

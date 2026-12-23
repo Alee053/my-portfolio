@@ -11,13 +11,18 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/react": "4.4.2",
     "@astrojs/sitemap": "^3.7.3",
     "@astrojs/svelte": "^7.1.1",
     "@astrojs/vercel": "^8.2.7",
     "@tailwindcss/vite": "^4.1.13",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "astro": "^5.13.7",
     "astro-decap-cms-oauth": "^0.5.1",
     "katex": "^0.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
     "svelte": "^5.38.10",
@@ -27,6 +32,8 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
     "@tailwindcss/typography": "^0.5.16",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "probe-image-size": "^7.3.0",
     "sharp": "^0.34.5",
     "unist-util-visit": "^5.1.0"

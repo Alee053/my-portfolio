@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
+import CollectionHeader from '../components/CollectionHeader.astro';
 import ProjectsBrowser from '../components/ProjectsBrowser.svelte';
 import { getCollection } from 'astro:content';
 import { SITE } from '../lib/site';
@@ -13,7 +14,7 @@ const projectsData = (await getCollection('projects'))
 
 const projectsUrl = new URL('/projects/', SITE.url).toString();
 const description =
-    "SaaS products and custom software built with Devs Haus, alongside Alejandro Castro's projects in AI, algorithms, robotics, and simulation.";
+    "Webby Commerce and client software built at Webby, alongside Alejandro Castro's projects in AI, algorithms, robotics, and simulation.";
 const structuredData = [
     {
         '@type': 'CollectionPage',
@@ -60,10 +61,9 @@ const structuredData = [
     description={description}
     structuredData={structuredData}
 >
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Projects</span>
-    </nav>
+    <CollectionHeader title="Projects">
+        Webby Commerce, client work at Webby, and my experiments in AI, algorithms,
+        and simulation.
+    </CollectionHeader>
     <ProjectsBrowser projects={projectsData} client:load />
 </Layout>

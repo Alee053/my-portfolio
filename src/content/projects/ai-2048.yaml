@@ -1,8 +1,13 @@
-name: "AI 2048: Hybrid RL + Expectimax Search"
-subtitle: "Cracking 2048: A Hybrid Approach using PPO, C++ Expectimax, and Bayesian Optimization"
+name: AI 2048
+subtitle: A 2048 agent that combines PPO reinforcement learning, C++ expectimax search, and Bayesian optimization.
+summary: A 2048 player that pairs reinforcement learning with C++ expectimax search.
+category: Hybrid RL and search
 year: 2025
 repo_url: https://github.com/Alee053/AI2048
 blog_slug: ai2048
+image:
+  src: /images/projects/ai-2048.svg
+  alt: A white 2048 tile surrounded by dark numbered keys.
 tags:
   - AI/ML
   - C++

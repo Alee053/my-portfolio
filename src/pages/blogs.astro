@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/BaseLayout.astro';
+import CollectionHeader from '../components/CollectionHeader.astro';
 import BlogsBrowser from '../components/BlogsBrowser.svelte';
 import { getCollection } from 'astro:content';
 import { SITE } from '../lib/site';
@@ -64,10 +65,9 @@ const structuredData = [
     description={description}
     structuredData={structuredData}
 >
-    <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/">Home</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Writing</span>
-    </nav>
+    <CollectionHeader title="Writing">
+        Technical notes on algorithms, applied AI, and the things I learn while
+        building.
+    </CollectionHeader>
     <BlogsBrowser blogs={blogsData} client:load />
 </Layout>

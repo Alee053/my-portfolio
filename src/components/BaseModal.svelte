@@ -1,172 +1,136 @@
 <script lang="ts">
-    import { onMount, createEventDispatcher } from 'svelte';
+    import { onMount } from 'svelte';
+    import Icon from './subcomponents/Icon.svelte';
 
-    export let title = 'Details';
-    export let eventName = 'toggle-modal';
-    export let filename = 'details.md';
+    export let id: string;
+    export let title: string;
+
+    export let onClose: (() => void) | undefined = undefined;
 
     let modal: HTMLDialogElement;
-    let closeButton: HTMLButtonElement;
-    let isOpen = false;
-    let previousOverflow = '';
-    const dispatch = createEventDispatcher();
+    let content: HTMLDivElement;
 
-    function finishClose() {
-        // A queued close event may arrive after the same dialog reopens.
-        if (!isOpen || modal.open) return;
-        isOpen = false;
-        document.body.style.overflow = previousOverflow;
-        dispatch('close');
-    }
-
-    export function open() {
-        if (!modal || isOpen) return;
-        previousOverflow = document.body.style.overflow;
-        modal.showModal();
-        isOpen = true;
-        document.body.style.overflow = 'hidden';
-        closeButton.focus();
-        dispatch('open');
-    }
-
-    export function close() {
-        if (!modal || !isOpen) return;
-        modal.close();
-        finishClose();
-    }
-
-    export function toggle() {
-        if (isOpen) close();
-        else open();
+    function resetScroll(event: ToggleEvent) {
+        // Reset while the scroll container still has a layout box.
+        if (event.newState === 'closed') content.scrollTop = 0;
     }
 
     function handleBackdrop(event: MouseEvent) {
-        if (event.target !== modal) return;
-        const rect = modal.getBoundingClientRect();
+        if (event.target !== modal || 'closedBy' in HTMLDialogElement.prototype) return;
+        const bounds = modal.getBoundingClientRect();
         if (
-            event.clientX < rect.left ||
-            event.clientX > rect.right ||
-            event.clientY < rect.top ||
-            event.clientY > rect.bottom
-        )
-            close();
+            event.clientX < bounds.left ||
+            event.clientX > bounds.right ||
+            event.clientY < bounds.top ||
+            event.clientY > bounds.bottom
+        ) {
+            modal.close();
+        }
     }
 
     onMount(() => {
-        document.addEventListener(eventName, toggle);
-        document.addEventListener(`close-${eventName}`, close);
+        const close = () => modal.close();
         document.addEventListener('astro:before-swap', close);
-        return () => {
-            document.removeEventListener(eventName, toggle);
-            document.removeEventListener(`close-${eventName}`, close);
-            document.removeEventListener('astro:before-swap', close);
-            close();
-        };
+        return () => document.removeEventListener('astro:before-swap', close);
     });
 </script>
 
 <dialog
     bind:this={modal}
+    {id}
     class="modal-panel"
-    aria-labelledby={`modal-title-${eventName}`}
+    aria-labelledby={`${id}-title`}
+    closedby="any"
     onclick={handleBackdrop}
-    oncancel={(event) => {
-        event.preventDefault();
-        close();
-    }}
-    onclose={finishClose}
+    onbeforetoggle={resetScroll}
+    onclose={onClose}
 >
-    <div class="modal-filebar">
-        <span aria-hidden="true">~/{filename}</span><span aria-hidden="true"
-            >↳</span
-        >
+    <div class="modal-bar">
+        <h2 id={`${id}-title`}>{title}</h2>
+        <form method="dialog">
+            <button
+                type="submit"
+                aria-keyshortcuts="Escape"
+                aria-label="Close"
+                title="Close (Esc)"
+                class="modal-close frost"
+            >
+                <Icon name="close" size={19} />
+            </button>
+        </form>
     </div>
-    <div class="modal-header">
-        <h2 id={`modal-title-${eventName}`} class="modal-title">{title}</h2>
-        <button
-            bind:this={closeButton}
-            aria-label={`Close ${title}`}
-            class="modal-close"
-            onclick={close}
-            type="button">Close <span aria-hidden="true">[esc]</span></button
-        >
+    <div class="modal-content" bind:this={content}>
+        <slot />
     </div>
-    <div class="modal-content"><slot /></div>
 </dialog>
 
 <style>
     .modal-panel {
+        --pad: clamp(1.25rem, 4vw, 2.25rem);
         position: fixed;
-        inset: 0 0 0 auto;
-        width: min(100%, 38rem);
-        max-width: 100%;
-        height: 100%;
-        max-height: 100%;
-        margin: 0;
-        border: 0;
-        border-left: 1px solid var(--ink-line);
-        background: #000;
+        inset: 0;
+        width: min(36rem, 100% - 2rem);
+        max-width: none;
+        max-height: min(88dvh, 52rem);
+        margin: auto;
+        border-radius: 2rem;
+        border: 1px solid #ffffff30;
+        border-top-color: #ffffff54;
+        background: linear-gradient(125deg, #ffffff0d, #ffffff03 65%), #141414d9;
+        backdrop-filter: blur(32px);
         padding: 0;
         color: var(--ink-text);
+        box-shadow:
+            var(--glass-edge),
+            0 2rem 6rem #0008;
+        overflow: clip;
     }
     .modal-panel[open] {
         display: flex;
         flex-direction: column;
     }
     .modal-panel::backdrop {
-        background: rgb(0 0 0 / 78%);
+        background: #0606068c;
+        backdrop-filter: blur(12px);
     }
-    .modal-filebar {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid var(--ink-line);
-        padding: 1rem 1.5rem;
-        color: var(--ink-muted);
-        font-size: 0.6875rem;
-    }
-    .modal-filebar span:last-child {
-        color: var(--ink-accent);
-    }
-    .modal-header {
+    .modal-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1rem;
-        padding: 1.5rem 1.5rem 0;
-    }
-    .modal-title {
-        margin: 0;
-        font-family: var(--font-display);
-        font-size: 1.75rem;
-        font-weight: 500;
-        letter-spacing: -0.05em;
+        padding: 1.375rem calc(var(--pad) - 0.25rem) 1.2rem var(--pad);
     }
     .modal-close {
-        display: inline-flex;
-        min-height: 2.75rem;
-        align-items: center;
-        gap: 0.75rem;
-        border: 1px solid var(--ink-control-line);
-        background: #000;
-        padding: 0.5rem 0.75rem;
-        color: var(--ink-text);
-        font-size: 0.6875rem;
-    }
-    .modal-close span {
-        color: var(--ink-muted);
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 50%;
     }
     .modal-close:hover {
-        border-color: var(--ink-accent);
-        color: var(--ink-accent);
+        background-color: #ffffff26;
     }
     .modal-content {
         min-height: 0;
-        flex: 1;
         overflow-y: auto;
         overscroll-behavior: contain;
-        padding: 1.5rem;
-        font-size: 0.8125rem;
-        line-height: 1.9;
+        padding: 0 var(--pad) var(--pad);
+        font-size: 1rem;
+        line-height: 1.65;
+    }
+    h2 {
+        font: 640 clamp(1.75rem, 7.5vw, 2.375rem)/1.15 var(--font-display);
+        letter-spacing: -0.055em;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .modal-panel[open] {
+            animation: enter 380ms cubic-bezier(0.2, 1.34, 0.37, 1);
+        }
+        @keyframes enter {
+            from {
+                opacity: 0;
+                transform: translateY(12px) scale(0.94);
+            }
+        }
     }
 </style>

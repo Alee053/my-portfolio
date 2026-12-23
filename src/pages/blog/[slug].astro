@@ -70,9 +70,6 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
 
     <!-- Blog Header -->
     <section class="article-header">
-        <div class="article-header__label" aria-hidden="true">
-            $ cat ~/writing/{post.slug}.md
-        </div>
         <h1>{post.data.title}</h1>
         <div class="article-meta">
             <span class="article-meta__author">
@@ -211,7 +208,26 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
         });
     }
 
-    initCopyButtons();
-    // Re-init after client-side navigations once ClientRouter is present
-    document.addEventListener('astro:page-load', initCopyButtons);
+    // Keep wide equations keyboard-scrollable without adding a tab stop
+    // for every inline symbol in the article.
+    const equations = new ResizeObserver((entries) => {
+        for (const { target } of entries) {
+            if (target.scrollWidth > target.clientWidth + 2) {
+                target.setAttribute('tabindex', '0');
+            } else {
+                target.removeAttribute('tabindex');
+            }
+        }
+    });
+
+    function initArticle() {
+        initCopyButtons();
+        document.querySelectorAll('.article-content .katex').forEach((math) => {
+            equations.observe(math);
+        });
+    }
+
+    initArticle();
+    document.addEventListener('astro:page-load', initArticle);
+    document.addEventListener('astro:before-swap', () => equations.disconnect());
 </script>

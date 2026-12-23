@@ -45,6 +45,7 @@ collections:
     fields:
       - { label: "Name", name: "name", widget: "string" }
       - { label: "Subtitle", name: "subtitle", widget: "string" }
+      - { label: "Short homepage summary", name: "summary", widget: "string", required: false }
       - { label: "Year", name: "year", widget: "number" }
       - { label: "Repository URL", name: "repo_url", widget: "string", required: false }
       - { label: "Blog Post Slug", name: "blog_slug", widget: "string", required: false, hint: "Slug of related blog post (e.g., 'ai2048' for ai2048.md)" }

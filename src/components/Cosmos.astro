@@ -1,0 +1,117 @@
+---
+// Webb's NIRCam view of the Tarantula Nebula. Credits and original linked in About.
+---
+<div id="cosmos" aria-hidden="true" transition:persist="cosmos">
+    <picture>
+        <source media="(max-width: 42rem)" srcset="/images/tarantula-mobile.webp" />
+        <img
+            class="nebula"
+            src="/images/tarantula-2000.webp"
+            width="2000"
+            height="1157"
+            alt=""
+            fetchpriority="high"
+        />
+    </picture>
+    <div class="stars"></div>
+    <div class="near-stars"></div>
+</div>
+
+<script>
+    // The background persists with the navigation across Astro route changes.
+    const cosmos = document.getElementById('cosmos');
+    if (cosmos) {
+        let inView = false;
+        const update = () => cosmos.toggleAttribute('data-visible', inView && !document.hidden);
+        new IntersectionObserver(([entry]) => {
+            inView = entry.isIntersecting;
+            update();
+        }).observe(cosmos);
+        document.addEventListener('visibilitychange', update);
+    }
+</script>
+
+<style>
+    #cosmos {
+        --sky-motion: paused;
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 auto;
+        height: clamp(47rem, 66vw, 64rem);
+        overflow: clip;
+        pointer-events: none;
+        user-select: none;
+        mask-image: linear-gradient(#000 49%, transparent 97%);
+    }
+    :global(body:has(.navigation[data-motion='on']):not(:has(dialog[open]))) #cosmos[data-visible] {
+        --sky-motion: running;
+    }
+    /* The glass renderer samples elements whose boxes intersect its lens. */
+    picture {
+        position: absolute;
+        inset: 0;
+    }
+    .nebula {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 46%;
+        animation: drift 46s ease-in-out -11s infinite alternate;
+        animation-play-state: var(--sky-motion);
+    }
+    .stars,
+    .near-stars {
+        position: absolute;
+        inset: -12%;
+        background: url('/stars.svg') repeat;
+        animation: sail 49s linear -17s infinite alternate;
+        animation-play-state: var(--sky-motion);
+    }
+    .near-stars {
+        background-size: 1080px auto;
+        background-position: 55% 32%;
+        animation: sail 30s linear -7s infinite alternate-reverse, shimmer 8s ease-in-out -4s infinite alternate;
+        animation-play-state: var(--sky-motion);
+    }
+    #cosmos::after {
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(ellipse 56% 39% at 50% 40%, #080808ed, #08080895 55%, transparent),
+            linear-gradient(#09090914, transparent 17%, #0808082b 36%, transparent 57%, #0a0a0ac4 84%);
+        content: '';
+    }
+    :global(body:not([data-home])) #cosmos {
+        height: 42rem;
+        opacity: 0.5;
+        mask-image: linear-gradient(#000, transparent);
+    }
+    @keyframes drift {
+        from { transform: scale(1.18) translate(-1%, 1%) rotate(-3deg); }
+        to { transform: scale(1.32) translate(2%, -2%) rotate(1deg); }
+    }
+    @keyframes sail {
+        from { transform: translate(-4%, 2%); }
+        to { transform: translate(4%, -3%); }
+    }
+    @keyframes shimmer {
+        from { opacity: 0.32; }
+        to { opacity: 0.98; }
+    }
+    @media (max-width: 42rem) {
+        #cosmos {
+            height: clamp(41rem, 94svh, 53rem);
+        }
+        #cosmos::after {
+            background:
+                radial-gradient(ellipse 75% 40% at 50% 41%, #080808de, #08080898 60%, transparent),
+                linear-gradient(#0001, transparent 35%, #0a0a0aaf 80%);
+        }
+    }
+    @media (forced-colors: active) {
+        #cosmos {
+            display: none;
+        }
+    }
+</style>

@@ -2,6 +2,7 @@
 import Layout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import Hero from '../sections/Hero.svelte';
+import HeroActions from '../components/HeroActions';
 import Projects from '../sections/Projects.svelte';
 import Blogs from '../sections/Blogs.svelte';
 import { SITE } from '../lib/site';
@@ -9,7 +10,7 @@ import { SITE } from '../lib/site';
 const projects = (await getCollection('projects'))
     .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))
     .slice(0, 3)
-    .map((project) => project.data);
+    .map((project) => ({ id: project.id, ...project.data }));
 const blogs = (await getCollection('blog'))
     .sort(
         (a, b) =>
@@ -38,7 +39,9 @@ const structuredData = [
 ---
 
 <Layout structuredData={structuredData}>
-    <Hero />
+    <Hero>
+        <HeroActions client:load />
+    </Hero>
     <Projects projects={projects} />
     <Blogs blogs={blogs} />
 </Layout>

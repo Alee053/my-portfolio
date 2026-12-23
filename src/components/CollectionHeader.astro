@@ -1,0 +1,30 @@
+---
+interface Props {
+    title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<header class="browser-header">
+    <h1 class="browser-header__title" id="collection-title">{title}</h1>
+    <p class="browser-header__description"><slot /></p>
+</header>
+
+<style>
+    .browser-header {
+        padding-block: clamp(2.75rem, 5vw, 4.5rem) clamp(2rem, 3.5vw, 3rem);
+    }
+    .browser-header__title {
+        font: 640 clamp(3.375rem, 8.5vw, 7rem)/1.04 var(--font-display);
+        letter-spacing: -0.06em;
+    }
+    .browser-header__description {
+        width: min(100%, 57ch);
+        margin-top: 1.25rem;
+        color: #cecece;
+        font-size: clamp(1rem, 1.45vw, 1.25rem);
+        line-height: 1.55;
+        letter-spacing: -0.025em;
+    }
+</style>

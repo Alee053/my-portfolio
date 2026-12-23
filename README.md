@@ -1,21 +1,24 @@
 # Personal portfolio
 
-Source for [alecastro.dev](https://www.alecastro.dev), Alejandro Castro's portfolio. A black AMOLED shell with a directory sidebar, monospace typography, selected projects, and technical writing.
+Source for [alecastro.dev](https://www.alecastro.dev), Alejandro Castro's portfolio. Includes his work as CTO at Webby, the Webby Commerce product, personal projects, and technical writing.
 
 ## Design
 
-The interface uses a pure `#000000` background, thin separators, and a muted phosphor-green accent. Geist Mono handles body and utility text; IBM Plex Mono handles display text. Both fonts are served locally as WOFF2 files with their OFL licenses in `public/fonts/`.
+The monochrome homepage opens with Alejandro's name, role, contact links, and three selected projects. Syne sets the display headings, Onest sets the interface and articles, and Geist Mono sets code. All three fonts are served locally as WOFF2 files with their OFL licenses in `public/fonts/`.
 
-The home page is static HTML. Search, tag filters, sorting, and profile/contact dialogs use Svelte islands. Navigation stays visible on mobile, and content appears immediately. The only decorative animation is a short cursor blink, disabled by `prefers-reduced-motion`.
+Astro renders the content and links as HTML. Two React islands use [Liquid Glass UI](https://liquidglass.onemorethink.dev/docs/button) for the navigation lens and buttons. Browsers without WebGL2 keep the CSS glass styling and standard links.
 
-References and design decisions are in [the AMOLED research note](docs/design/amoled-terminal-research.md).
+The four files from the [button registry entry](https://liquidglass.onemorethink.dev/r/glass-button.json) and their MIT license live in `src/vendor/liquid-glass/`. Keep two local adjustments when updating the library. In `engine.ts`, a WebGL fence lets the first draw finish asynchronously before the engine copies it to a 2D canvas. In `dom-snapshot.ts`, the WebKit mask fallback uses `getPropertyValue` to avoid the deprecated CSSOM accessor.
+
+`Cosmos.astro` layers two star fields over a grayscale view of the [Tarantula Nebula](https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/) captured with Webb's NIRCam. Image credit goes to NASA, ESA, CSA, STScI, and the Webb ERO Production Team. The background pauses when offscreen, in a hidden tab, or behind a dialog. It starts paused for visitors who prefer reduced motion. The playback control persists across page transitions.
 
 ## Stack
 
 | Tool | Use |
 | --- | --- |
 | Astro 5 | Pages, static rendering, content collections, and view transitions |
-| Svelte 5 | Search, filters, navigation state, and native dialogs |
+| Svelte 5 | Portfolio content, search, tag filters, sorting, and native dialogs |
+| React 19, Liquid Glass UI | Navigation, background playback, and hero actions |
 | Tailwind CSS v4 | Design tokens and utilities |
 | Markdown, KaTeX, Shiki | Articles, math, and code highlighting |
 | Decap CMS | Git-based project and article editing |
@@ -31,18 +34,20 @@ pnpm astro check
 pnpm build
 ```
 
-Production builds require `OAUTH_GITHUB_CLIENT_ID` and `OAUTH_GITHUB_CLIENT_SECRET` for the existing Decap OAuth integration. Set them through your local environment or hosting provider. Local visual validation can use nonfunctional placeholder values; it does not test CMS login.
+Production builds require `OAUTH_GITHUB_CLIENT_ID` and `OAUTH_GITHUB_CLIENT_SECRET` for the existing Decap OAuth integration. Set them through your local environment or hosting provider. Local visual validation can use nonfunctional placeholder values. Testing CMS login requires working credentials.
 
 ## Content
 
 Project YAML files in `src/content/projects/` and articles in `src/content/blog/` use Astro content collections. Projects can include a company, category, status, preview image with descriptive alt text, and additional HTTPS links. The schema is in `src/content/config.ts`.
 
+Top work shows the first three projects sorted by `order`. The optional `summary` supplies a short caption on the homepage. If omitted, the card uses the full description from Projects.
+
 Edit content at `/admin`. Publishing through Decap commits the content to GitHub and triggers the existing Vercel build. Keep private source repositories out of public project links.
 
-The Webby and JM Repuestos screenshots were captured from their public homepages on November 9, 2026. Local WebP files in `public/images/projects/` keep preview images independent of an external screenshot service.
+The Webby Commerce and JM Repuestos screenshots were captured from their public homepages on November 9, 2026. The WebP screenshots and SVG illustrations in `public/images/projects/` keep previews independent of an external screenshot service.
 
-`public/og-default.svg` is the source for the social preview. Regenerate its PNG after edits:
+`public/og-default.svg` is the source for the social preview. Regenerate the PNG after editing the artwork or changing the nebula image.
 
 ```sh
-node --input-type=module -e "import sharp from 'sharp'; await sharp('public/og-default.svg').png().toFile('public/og-default.png')"
+node scripts/render-social.mjs
 ```
