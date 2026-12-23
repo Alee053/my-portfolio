@@ -15,9 +15,13 @@
     </picture>
     <div class="stars"></div>
     <div class="near-stars"></div>
+    <!-- Glass controls sample the sky without reading back the moving WebGL canvas. -->
+    <canvas class="liquid-reveal" data-glass-skip hidden></canvas>
 </div>
 
 <script>
+    import { attachNebulaLens } from '../lib/nebula-lens';
+
     // The background persists with the navigation across Astro route changes.
     const cosmos = document.getElementById('cosmos');
     if (cosmos) {
@@ -28,12 +32,14 @@
             update();
         }).observe(cosmos);
         document.addEventListener('visibilitychange', update);
+        attachNebulaLens(cosmos);
     }
 </script>
 
 <style>
     #cosmos {
         --sky-motion: paused;
+        --monochrome: grayscale(1) contrast(1.22) brightness(0.84);
         position: absolute;
         z-index: -1;
         inset: 0 0 auto;
@@ -57,8 +63,26 @@
         height: 100%;
         object-fit: cover;
         object-position: 50% 46%;
+        filter: var(--monochrome);
         animation: drift 46s ease-in-out -11s infinite alternate;
         animation-play-state: var(--sky-motion);
+    }
+    .liquid-reveal {
+        position: absolute;
+        inset: 0 auto auto 0;
+        z-index: 1;
+    }
+    @supports (backdrop-filter: grayscale(1)) and (mask-image: radial-gradient(black, transparent)) {
+        #cosmos[data-soft-reveal] .nebula {
+            filter: saturate(1.4);
+        }
+        #cosmos[data-soft-reveal] picture::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            backdrop-filter: var(--monochrome);
+            mask-image: radial-gradient(circle var(--spread) at var(--spot), transparent 66%, black);
+        }
     }
     .stars,
     .near-stars {

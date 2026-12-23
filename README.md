@@ -10,7 +10,11 @@ Astro renders the content and links as HTML. Two React islands use [Liquid Glass
 
 The four files from the [button registry entry](https://liquidglass.onemorethink.dev/r/glass-button.json) and their MIT license live in `src/vendor/liquid-glass/`. Keep two local adjustments when updating the library. In `engine.ts`, a WebGL fence lets the first draw finish asynchronously before the engine copies it to a 2D canvas. In `dom-snapshot.ts`, the WebKit mask fallback uses `getPropertyValue` to avoid the deprecated CSSOM accessor.
 
-`Cosmos.astro` layers two star fields over a grayscale view of the [Tarantula Nebula](https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/) captured with Webb's NIRCam. Image credit goes to NASA, ESA, CSA, STScI, and the Webb ERO Production Team. The background pauses when offscreen, in a hidden tab, or behind a dialog. It starts paused for visitors who prefer reduced motion. The playback control persists across page transitions.
+`Cosmos.astro` layers two star fields over the [Tarantula Nebula](https://science.nasa.gov/asset/webb/tarantula-nebula-nircam-image/) captured with Webb's NIRCam. Image credit goes to NASA, ESA, CSA, STScI, and the Webb ERO Production Team.
+
+The page displays a color WebP in grayscale. Moving a pointer over the sky or tapping the hero reveals the photograph's colors through a liquid lens. The WebGL2 shader in `src/lib/nebula-lens.frag` reuses the same decoded image. Its canvas covers only the moving area. Browsers without WebGL2 can use a radial CSS mask.
+
+The background and lens pause when offscreen, in a hidden tab, or behind a dialog. Both start paused for visitors who prefer reduced motion. The playback control persists across page transitions.
 
 ## Stack
 

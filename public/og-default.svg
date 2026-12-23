@@ -2,6 +2,14 @@
   <title>Alejandro Castro, Software Engineer &amp; CTO at Webby</title>
   <desc>The Tarantula Nebula, captured by Webb's NIRCam. Image by NASA, ESA, CSA, STScI and the Webb ERO Production Team.</desc>
   <defs>
+    <filter id="monochrome" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer>
+        <feFuncR type="linear" slope="1.0248" intercept="-0.0924"/>
+        <feFuncG type="linear" slope="1.0248" intercept="-0.0924"/>
+        <feFuncB type="linear" slope="1.0248" intercept="-0.0924"/>
+      </feComponentTransfer>
+    </filter>
     <radialGradient id="shade" r=".61">
       <stop stop-color="#080808" stop-opacity=".93"/>
       <stop offset=".7" stop-color="#080808" stop-opacity=".56"/>
@@ -12,7 +20,7 @@
     </linearGradient>
   </defs>
   <rect width="1200" height="630" fill="#0a0a0a"/>
-  <image xlink:href="images/tarantula-2000.webp" x="-135" y="-92" width="1470" height="850" preserveAspectRatio="xMidYMid slice"/>
+  <image xlink:href="images/tarantula-2000.webp" x="-135" y="-92" width="1470" height="850" filter="url(#monochrome)" preserveAspectRatio="xMidYMid slice"/>
   <rect width="1200" height="630" fill="url(#shade)"/>
   <g fill="#fafafa" transform="translate(58 44)">
       <path fill-rule="evenodd" d="M0 30 13.5 6h8L35 30h-7.6l-2.3-4.4H9.9L7.6 30H0Zm12.7-9.8h9.6L17.5 11l-4.8 9.2Z"/>
