@@ -11,7 +11,8 @@
     $: external = primaryUrl.startsWith('https://');
 </script>
 
-<article class:featured={cover} class:illustrated={project.image}>
+<article class="sky-card" class:featured={cover} class:illustrated={project.image}>
+    <span class="sky-window" aria-hidden="true"></span>
     {#if project.image && !cover}
         <a
             class="preview"
@@ -31,18 +32,14 @@
         </a>
     {:else if project.image}
         <div class="preview" data-cover={cover}>
-            {#if cover === 'webby'}
-                <span class="wordmark" aria-hidden="true">webby<span>_</span></span>
-            {:else}
-                <img
-                    src={project.image.src}
-                    alt=""
-                    width="800"
-                    height="400"
-                    loading="lazy"
-                    decoding="async"
-                />
-            {/if}
+            <img
+                src={project.image.src}
+                alt=""
+                width="800"
+                height="400"
+                loading="lazy"
+                decoding="async"
+            />
         </div>
     {/if}
     <div class="copy">
@@ -65,7 +62,7 @@
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noopener noreferrer' : undefined}
                 >
-                    {project.name}
+                    <span translate="no">{project.name}</span>
                     <Icon name={external ? 'external' : 'arrow'} size={19} />
                 </a>
             {:else}
@@ -186,7 +183,7 @@
         padding: 0.28rem 0.8rem;
         border-radius: 2rem;
         background: #ffffff0d;
-        color: #cecece;
+        color: var(--tag-ink, #cecece);
         overflow-wrap: anywhere;
     }
     .links {
@@ -212,16 +209,26 @@
         border-radius: calc(var(--corner) - 0.625rem);
         background: var(--ink-900);
     }
+    a.preview {
+        display: flex;
+        align-items: center;
+        aspect-ratio: 16 / 10;
+        background: var(--ink-950);
+    }
+    a.preview img {
+        max-height: 100%;
+    }
     .preview img {
         width: 100%;
         height: auto;
-        aspect-ratio: 16 / 10;
         object-fit: cover;
         object-position: center top;
-        filter: grayscale(1);
+        filter: grayscale(calc(1 - var(--reveal)));
     }
     .featured {
         --rim: 0.5rem;
+        --sky-shade: linear-gradient(110deg, #05050a44, #040408ba 28%, #040408ab 76%, #040408a0);
+        --sky-zoom: 1.75;
         display: flex;
         flex-direction: column;
         align-items: stretch;
@@ -240,11 +247,12 @@
         padding: 1.25rem 1rem 1.125rem;
     }
     .featured .title {
-        font-size: clamp(1.125rem, 1.65vw, 1.44rem);
+        font-size: clamp(1.125rem, 1.6vw, 1.44rem);
         font-weight: 560;
     }
     .featured .title a {
         width: 100%;
+        gap: 0.625rem;
         justify-content: space-between;
     }
     .featured .title a::after {
@@ -283,18 +291,9 @@
         height: 100%;
         object-position: center;
     }
-    [data-cover='webby'] {
-        background: #151515 url('/images/projects/webby-waves.svg') center/cover;
-    }
-    .wordmark {
-        font-weight: 725;
-        font-size: clamp(2.75rem, 4.25vw, 4.25rem);
-        letter-spacing: -0.085em;
-        line-height: 1;
-        color: white;
-    }
-    .wordmark span {
-        color: #bcbcbc;
+    [data-cover='webby'] img {
+        object-position: 12% top;
+        transform-origin: 15% 30%;
     }
     [data-cover='jm-repuestos'] {
         background: radial-gradient(ellipse, #404040 0%, #151515 75%);
@@ -307,34 +306,32 @@
         top: 50%;
         translate: 0 -48%;
         aspect-ratio: 6 / 5;
-        filter: grayscale(1) brightness(1.62) contrast(1.12);
+        filter: grayscale(calc(1 - var(--reveal))) brightness(1.62) contrast(1.12) saturate(1.55);
         mask-image: radial-gradient(ellipse 26% 25% at 69% 48%, black 73%, transparent);
     }
-    .featured:has(.title a:is(:hover, :focus-visible)) {
-        border-color: #ffffff57;
-        background-color: #2727279e;
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .featured {
+            --lift: 5px;
+            transition: transform 490ms var(--ease-out);
+            transform: translateY(calc(var(--reveal) * var(--lift) * -1));
+        }
+        /* Keep the original bottom edge clickable while the card rises. */
+        .featured:hover .title a::after {
+            bottom: calc(-1 * var(--lift));
+        }
     }
     @media (prefers-reduced-motion: no-preference) {
-        .featured {
+        .preview img {
             transition:
-                border-color 280ms,
-                background-color 280ms,
-                transform 490ms var(--ease-out);
+                transform 650ms var(--ease-out),
+                filter var(--reveal-duration) ease;
         }
-        .preview img,
-        .wordmark,
+        .featured .preview img {
+            transform: scale(calc(1 + var(--reveal) * 0.032));
+        }
         .title :global(svg) {
             transition: transform 650ms var(--ease-out);
-        }
-        .featured:has(.title a:hover) {
-            transform: translateY(-5px);
-        }
-        .featured:has(.title a:is(:hover, :focus-visible)) :is(img, .wordmark),
-        a.preview:hover img {
-            transform: scale(1.05);
-        }
-        .title a:hover :global(svg) {
-            transform: translate(2px, -2px);
+            transform: translate(calc(var(--reveal) * 2px), calc(var(--reveal) * -2px));
         }
     }
     @media (max-width: 56rem) {
@@ -372,9 +369,6 @@
             height: auto;
             min-height: 0;
             aspect-ratio: 1.8;
-        }
-        .wordmark {
-            font-size: clamp(2.75rem, 13vw, 4rem);
         }
         .featured .title {
             font-size: clamp(1.0625rem, 5.1vw, 1.5rem);

@@ -7,7 +7,8 @@
     export let featured = false;
 </script>
 
-<article>
+<article class="sky-card">
+    <span class="sky-window" aria-hidden="true"></span>
     <time datetime={new Date(blog.date).toISOString()}>{formatDate(blog.date)}</time>
     <div>
         <svelte:element this={featured ? 'h3' : 'h2'} class="title">
@@ -28,6 +29,7 @@
 <style>
     article {
         position: relative;
+        --sky-shade: linear-gradient(110deg, #05050899, #050508d4 30%, #050508be 73%, #05050865);
         display: grid;
         grid-template-columns: minmax(7.5rem, 15%) minmax(0, 1fr);
         align-items: baseline;
@@ -97,7 +99,7 @@
         gap: 0.5rem;
         margin-top: 1.25rem;
         font-size: 0.8125rem;
-        color: #cecece;
+        color: var(--tag-ink, #cecece);
     }
     li {
         background: #ffffff0c;

@@ -2,22 +2,22 @@
   <title>Numbered keys from the AI 2048 project</title>
   <defs>
     <linearGradient id="edge" x1="0" y1="0" x2=".45" y2="1">
-      <stop stop-color="#c5c5c5"/><stop offset=".46" stop-color="#666"/><stop offset=".9" stop-color="#222"/><stop offset="1" stop-color="#484848"/>
+      <stop stop-color="#bbd5ec"/><stop offset=".46" stop-color="#63768f"/><stop offset=".9" stop-color="#1a2538"/><stop offset="1" stop-color="#394963"/>
     </linearGradient>
     <linearGradient id="face" x1=".1" y1="0" x2=".7" y2="1">
-      <stop stop-color="#505050"/><stop offset=".3" stop-color="#383838"/><stop offset=".8" stop-color="#262626"/><stop offset="1" stop-color="#1d1d1d"/>
+      <stop stop-color="#465b76"/><stop offset=".3" stop-color="#31405b"/><stop offset=".8" stop-color="#1c2941"/><stop offset="1" stop-color="#111c2c"/>
     </linearGradient>
     <linearGradient id="side">
-      <stop stop-color="#212121"/><stop offset=".14" stop-color="#111"/><stop offset=".84" stop-color="#060606"/><stop offset="1" stop-color="#252525"/>
+      <stop stop-color="#192338"/><stop offset=".14" stop-color="#0e1526"/><stop offset=".84" stop-color="#03060e"/><stop offset="1" stop-color="#1e273c"/>
     </linearGradient>
-    <linearGradient id="ivory" x1=".2" y1="0" x2=".7" y2="1">
-      <stop stop-color="#fff"/><stop offset=".7" stop-color="#efefef"/><stop offset="1" stop-color="#c5c5c5"/>
+    <linearGradient id="amber" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fff3bc"/><stop offset=".7" stop-color="#ffcd68"/><stop offset="1" stop-color="#ff983b"/>
     </linearGradient>
     <radialGradient id="shade">
       <stop stop-opacity="0" offset=".26"/><stop stop-opacity=".2" offset=".65"/><stop stop-opacity=".74" offset="1"/>
     </radialGradient>
     <radialGradient id="light">
-      <stop stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#eee" stop-opacity="0"/>
+      <stop stop-color="#ffb92b" stop-opacity=".85"/><stop offset="1" stop-color="#ff9c38" stop-opacity="0"/>
     </radialGradient>
     <rect id="tile" width="211" height="211" x="-105.5" y="-105.5" rx="42"/>
     <g id="dark">
@@ -27,13 +27,13 @@
     </g>
     <g id="key">
       <use href="#tile" y="35" fill="#080808"/>
-      <use href="#tile" y="29" fill="#888"/>
-      <use href="#tile" y="20" fill="url(#edge)"/>
-      <use href="#tile" fill="url(#ivory)" stroke="#fff" stroke-width="4"/>
+      <use href="#tile" y="29" fill="#d57f23"/>
+      <use href="#tile" y="20" fill="#fba53c"/>
+      <use href="#tile" fill="url(#amber)" stroke="#fff3cd" stroke-width="4"/>
     </g>
   </defs>
-  <rect width="880" height="560" fill="#0d0d0d"/>
-  <g transform="translate(440 278) rotate(-21) skewX(12) scale(1 .83)" font-family="Arial, sans-serif" text-anchor="middle" font-size="72" fill="#b2b2b2" letter-spacing="-4" font-weight="bold">
+  <rect width="880" height="560" fill="#090e1a"/>
+  <g transform="translate(440 278) rotate(-21) skewX(12) scale(1 .83)" font-family="Arial, sans-serif" text-anchor="middle" font-size="72" fill="#c0d0eb" letter-spacing="-4" font-weight="bold">
     <g transform="translate(-466 -484)"><use href="#dark"/><text y="26">2</text></g>
     <g transform="translate(-233 -484)"><use href="#dark"/><text y="26">4</text></g>
     <g transform="translate(0 -484)"><use href="#dark"/></g>

@@ -7,7 +7,7 @@ repo_url: https://github.com/Alee053/AI2048
 blog_slug: ai2048
 image:
   src: /images/projects/ai-2048.svg
-  alt: A white 2048 tile surrounded by dark numbered keys.
+  alt: A bright 2048 tile surrounded by dark numbered keys.
 tags:
   - AI/ML
   - C++

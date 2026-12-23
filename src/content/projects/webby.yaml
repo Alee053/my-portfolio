@@ -8,7 +8,7 @@ status: In production
 demo_url: https://webby-app.com
 image:
   src: /images/projects/webby.webp
-  alt: Webby Commerce homepage featuring brands that use its online stores.
+  alt: Webby Commerce homepage with the headline “Gestiona. Vende. Crece.” beside a mosaic of storefronts.
 links:
   - label: Merchant admin
     url: https://admin.webby-app.com

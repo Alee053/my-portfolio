@@ -34,6 +34,26 @@
         document.addEventListener('visibilitychange', update);
         attachNebulaLens(cosmos);
     }
+
+    // Touch browsers can defer :active until release. Avoid a sticky hover on tap.
+    let touchedCard: Element | null = null;
+    let resetTimer: number;
+    function clearCard() {
+        clearTimeout(resetTimer);
+        touchedCard?.removeAttribute('data-touched');
+        touchedCard = null;
+    }
+    document.addEventListener('pointerdown', (event) => {
+        if (!event.isPrimary || event.pointerType !== 'touch' || !(event.target instanceof Element))
+            return;
+        clearCard();
+        touchedCard = event.target.closest('.sky-card');
+        if (!touchedCard) return;
+        touchedCard.setAttribute('data-touched', '');
+        resetTimer = window.setTimeout(clearCard, 550);
+    }, { passive: true });
+    document.addEventListener('pointercancel', clearCard);
+    document.addEventListener('astro:before-swap', clearCard);
 </script>
 
 <style>

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './sky-card.css';
 @plugin "@tailwindcss/typography";
 
 @font-face {
