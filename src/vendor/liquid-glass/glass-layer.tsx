@@ -54,6 +54,7 @@ import {
   clamp,
   cohesionSoftness,
   getGlassEngine,
+  subscribeGlassEngine,
   lerp,
   mixRgb,
   rgbCss,
@@ -558,12 +559,13 @@ export function GlassLayer({
     pulseRef.current?.()
   }, [pulse])
 
+  const engine = useSyncExternalStore(subscribeGlassEngine, getGlassEngine, () => null)
   useEffect(() => {
+    if (disabled || !engine) return
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
-    const engine = disabled ? null : getGlassEngine()
-    if (!canvas || !host || !ctx || !engine) return
+    if (!canvas || !host || !ctx) return
 
     const clear = material === 'clear'
     let w = 0
@@ -1323,7 +1325,7 @@ export function GlassLayer({
       nodRef.current = null
       unlit()
     }
-  }, [material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull])
+  }, [engine, material, backdrop, live, roomX, roomY, fixedWidth, except, trigger, disabled, swell, pull])
 
   return (
     <>
@@ -1331,6 +1333,7 @@ export function GlassLayer({
       <canvas
         ref={canvasRef}
         aria-hidden
+        data-glass-skip=""
         style={{ position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
       />
     </>

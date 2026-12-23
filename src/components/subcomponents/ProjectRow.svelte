@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { CollectionEntry } from 'astro:content';
     import Icon from './Icon.svelte';
+    import { previewSources } from '../../lib/images';
 
     export let project: CollectionEntry<'projects'>['data'];
     export let cover = '';
@@ -23,6 +24,8 @@
         >
             <img
                 src={project.image.src}
+                srcset={previewSources(project.image.src)}
+                sizes="auto, (max-width: 42rem) 85vw, 360px"
                 alt={project.image.alt}
                 width="800"
                 height="500"
@@ -34,6 +37,8 @@
         <div class="preview" data-cover={cover}>
             <img
                 src={project.image.src}
+                srcset={previewSources(project.image.src)}
+                sizes="auto, (max-width: 42rem) 85vw, 420px"
                 alt=""
                 width="800"
                 height="400"

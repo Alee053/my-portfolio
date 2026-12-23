@@ -68,9 +68,14 @@
         transition: transform 900ms var(--ease-out);
     }
 }
+@media (max-width: 100rem) {
+    .sky-window::before {
+        background-image: url('/images/sky-1580.webp');
+    }
+}
 @media (max-width: 42rem) {
     .sky-window::before {
-        background-image: url('/images/tarantula-mobile.webp');
+        background-image: url('/images/sky-880.webp');
     }
     .sky-card {
         --sky-shade: linear-gradient(150deg, #05050840, #050508bc 45%, #050508c4 85%);

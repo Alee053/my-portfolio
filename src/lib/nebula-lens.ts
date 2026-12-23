@@ -118,6 +118,7 @@ export function attachNebulaLens(host: HTMLElement) {
     const motion = getComputedStyle(host);
     const running = () => motion.getPropertyValue('--sky-motion').trim() === 'running';
     let frame = 0;
+    let idleTimer = 0;
     let last = 0;
     let amount = 0;
     let expansion = 0;
@@ -131,17 +132,25 @@ export function attachNebulaLens(host: HTMLElement) {
 
     const stop = () => {
         cancelAnimationFrame(frame);
-        frame = last = amount = expansion = 0;
+        clearTimeout(idleTimer);
+        frame = idleTimer = last = amount = expansion = 0;
         pointer = null;
         canvas.hidden = true;
         host.removeAttribute('data-soft-reveal');
     };
 
+    const wake = () => {
+        clearTimeout(idleTimer);
+        idleTimer = 0;
+        if (!frame) frame = requestAnimationFrame(animate);
+    };
+
     const animate = (now: number) => {
+        frame = 0;
         if (!running()) return stop();
-        frame = requestAnimationFrame(animate);
-        // With a parked pointer, only the slow drift and ripples need updating.
-        if (pointer && now - pointer.moved > 900 && now - last < 65) return;
+        // A resting drop only follows the slow sky drift. Input wakes it immediately.
+        if (pointer && now - pointer.moved > 900) idleTimer = window.setTimeout(wake, 180);
+        else frame = requestAnimationFrame(animate);
         const box = host.getBoundingClientRect();
         const maxRadius = Math.round(
             Math.min(230, Math.max(104, box.width * 0.16), box.height * 0.28)
@@ -226,6 +235,7 @@ export function attachNebulaLens(host: HTMLElement) {
         }
         const now = performance.now();
         pointer = { x, y, moved: now, touch, travel };
+        if (idleTimer) return wake();
         if (frame) return;
         const box = host.getBoundingClientRect();
         for (const drop of drops) {
@@ -238,6 +248,7 @@ export function attachNebulaLens(host: HTMLElement) {
 
     function release() {
         pointer = null;
+        if (idleTimer) wake();
     }
     document.addEventListener(
         'pointermove',
@@ -245,7 +256,7 @@ export function attachNebulaLens(host: HTMLElement) {
             if (event.pointerType === 'touch') return;
             // Prioritize controls on first hover. A moving lens can still pass behind them.
             if (
-                !frame &&
+                !frame && !idleTimer &&
                 event.target instanceof Element &&
                 event.target.closest('a, button')
             )

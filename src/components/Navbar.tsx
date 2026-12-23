@@ -10,6 +10,8 @@ const links = [
     { href: '/blogs', label: 'Writing' },
 ];
 
+const pauseKey = 'portfolio:paused';
+
 function currentPage(path: string) {
     if (/^\/blogs?(\/|$)/.test(path)) return '/blogs';
     return path.replace(/\/$/, '') || '/';
@@ -36,7 +38,15 @@ export default function Navbar({ initialPath }: { initialPath: string }) {
 
     useEffect(() => {
         const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const syncMotion = () => setMotion(!preference.matches);
+        const syncMotion = () => {
+            let paused = false;
+            try {
+                paused = localStorage.getItem(pauseKey) === 'true';
+            } catch {
+                // Storage may be unavailable in a private browsing session.
+            }
+            setMotion(!preference.matches && !paused);
+        };
         const syncScroll = () => setScrolled(window.scrollY > 24);
         const syncPath = () => {
             setPage(currentPage(window.location.pathname));
@@ -54,6 +64,16 @@ export default function Navbar({ initialPath }: { initialPath: string }) {
             document.removeEventListener('astro:page-load', syncPath);
         };
     }, []);
+
+    function toggleMotion() {
+        setMotion(!motion);
+        try {
+            if (motion) localStorage.setItem(pauseKey, 'true');
+            else localStorage.removeItem(pauseKey);
+        } catch {
+            // The toggle still works for the current visit.
+        }
+    }
 
     const current = links.findIndex((link) => link.href === page);
     const index = hover ?? current;
@@ -112,7 +132,7 @@ export default function Navbar({ initialPath }: { initialPath: string }) {
                     className="glass-control motion-toggle"
                     tint={tint}
                     pull={false}
-                    onClick={() => setMotion((playing) => !playing)}
+                    onClick={toggleMotion}
                     tempo="quick"
                 >
                     <ControlIcon name={motion ? 'pause' : 'play'} />

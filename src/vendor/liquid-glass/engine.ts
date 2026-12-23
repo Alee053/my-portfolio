@@ -599,8 +599,12 @@ export const PULL = {
  * https://github.com/iyinchao/liquid-glass-studio). `on: false` turns it off everywhere. Read on
  * every frame: do not tune them casually.
  */
+// Portfolio controls are separate pills. Specialize the shared shader so the GPU
+// can omit multi-shape joins, large frosted panels and custom bezel optics.
+// Set to false when adding a surface that needs those registry features.
+const BUTTON_OPTICS_ONLY = true
 export const COHESION = {
-  on: true,
+  on: !BUTTON_OPTICS_ONLY,
   /**
    * How soft the bridge is: `reach ×` the shorter glass's height, between `reachMin` and
    * `reachMax` px. Two glasses begin to melt once the gap between them is under this (it eases in
@@ -1029,6 +1033,20 @@ uniform vec2 uNearPair[4];
 // How far the light of a press runs into the glass it reaches before it has faded (× its half height).
 uniform float uNearFade;
 out vec4 outColor;
+
+${BUTTON_OPTICS_ONLY ? `
+#define uNearCount 0.0
+#define uDropCount 0.0
+#define uDrop vec3(0.0)
+#define uBlobShape vec2(0.0)
+#define uBlobLine vec4(0.0, 0.0, 0.0, 1.0)
+#define uBlobMat vec4(0.0, 0.0, 1.6, 0.35)
+#define uRadial vec2(0.0)
+#define uBezel vec4(0.0, 0.0, 1.0, 0.0)
+#define uBezelShine 0.0
+#define uFrostBlur 0.0
+#define uFrostPass vec4(0.0)
+` : ''}
 
 // design units -> texture uv (textures are uploaded flipped: top row at v = 1)
 vec2 toUv(vec2 d) {
@@ -1691,10 +1709,19 @@ void main() {
 }
 `
 
-function createEngine(): GlassEngine | null {
+async function createEngine(): Promise<GlassEngine | null> {
+  // Let the CSS controls paint before opening a GPU context. Only enhance them
+  // if the driver can report completion without blocking the main thread.
+  await new Promise<number>(requestAnimationFrame)
+  await new Promise<number>(requestAnimationFrame)
+  if ('requestIdleCallback' in window) {
+    await new Promise<void>((resolve) => requestIdleCallback(() => resolve()))
+  }
   const glCanvas = document.createElement('canvas')
   const gl = glCanvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
   if (!gl) return null
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
+  if (!parallel) return null
   const compile = (type: number, src: string) => {
     const s = gl.createShader(type)
     if (!s) return null
@@ -1709,6 +1736,11 @@ function createEngine(): GlassEngine | null {
   gl.attachShader(program, vs)
   gl.attachShader(program, fs)
   gl.linkProgram(program)
+  gl.flush()
+  while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
+    if (gl.isContextLost()) return null
+    await new Promise<number>(requestAnimationFrame)
+  }
   // A shader's own status is asked for only when linking fails: every such question waits for
   // the GPU, and a program that linked has answered it.
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
@@ -3163,6 +3195,7 @@ function createEngine(): GlassEngine | null {
     const due: { v: GlassView; refresh: boolean; repaint: boolean; kept: boolean; lightOnly: boolean }[] = []
     /** A picture of the surroundings was asked for on this frame (`around`), and other glass waits for the next frame to ask for its own. */
     let walked = false
+    let paintedNewControl = false
     let waiting = false
     let regroup = meltsChanged
     meltsChanged = false
@@ -3183,6 +3216,15 @@ function createEngine(): GlassEngine | null {
       // not drawn: its fade is over by the time it is seen again.)
       let fading = turning.delete(v)
       if (!v.visible) continue
+      // A new control needs a snapshot of the page. Spread that work over
+      // frames, leaving the remaining controls painted and usable in CSS.
+      if (BUTTON_OPTICS_ONLY && !shown.has(v)) {
+        if (paintedNewControl) {
+          waiting = v.dirty = true
+          continue
+        }
+        paintedNewControl = true
+      }
       const again = v.repaint === true
       // What surrounds it has changed (`around`): its picture of that is due, and the glass is
       // drawn for it as for a fade, with the layers it has. Glass that mirrors nothing has none.
@@ -3544,7 +3586,8 @@ function createEngine(): GlassEngine | null {
     }
     pulls.clear()
     startCoast()
-    engine = undefined
+    engine = null
+    notifySurfaces()
   })
 
   return {
@@ -3605,11 +3648,26 @@ function createEngine(): GlassEngine | null {
   }
 }
 
-let engine: GlassEngine | null | undefined
+let engine: GlassEngine | null = null
+let started = false
+const surfaces = new Set<() => void>()
+function notifySurfaces() {
+  for (const notify of surfaces) notify()
+}
 
-/** The shared engine (created on first use, client only). `null` = no WebGL2: use the CSS look. */
+export function subscribeGlassEngine(notify: () => void) {
+  surfaces.add(notify)
+  if (!started && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    started = true
+    createEngine().then((ready) => {
+      engine = ready
+      notifySurfaces()
+    }).catch((error) => console.warn('[liquid-glass] using CSS controls', error))
+  }
+  return () => { surfaces.delete(notify) }
+}
+
+/** All surfaces use their CSS look until the shared engine is ready. */
 export function getGlassEngine(): GlassEngine | null {
-  if (typeof window === 'undefined') return null
-  if (engine === undefined) engine = createEngine()
   return engine
 }
